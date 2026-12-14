@@ -1,25 +1,11 @@
 import { createApp } from "vue";
-import { createI18n } from "vue-i18n";
 import App from "./App.vue";
 import "./main.css";
 import AOS from "aos";
 import "aos/dist/aos.css";
 import router from "./router";
+import i18n from "./i18n";
 import { refreshProfileOnce } from "./profile";
-
-const i18n = createI18n({
-  legacy: false,
-  locale: "ru",
-  fallbackLocale: "en",
-  messages: {
-    ru: {
-      hello: "Привет",
-    },
-    en: {
-      hello: "Hello",
-    },
-  },
-});
 
 // Re-sync is_staff / is_superuser with the server (non-blocking; the router
 // guard awaits it before entering /admin).

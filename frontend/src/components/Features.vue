@@ -1,184 +1,171 @@
-<script setup>
-import { ref, onMounted } from "vue";
-import { ChevronLeft, ChevronRight } from "lucide-vue-next";
-import AOS from "aos";
-import MainPage from "../assets/images/feature-main.webp";
-import Game from "../assets/images/feature-game.webp";
-import Accounts from "../assets/images/feature-accounts.webp";
-
-const slides = [
-  {
-    id: "main",
-    title: "Main page",
-    image: MainPage,
-    description:
-      "The main page is an interactive dashboard for complete control over gaming processes and accounts. It centralizes the monitoring of launched games, personal user statistics, and the latest system news in a single workspace. Featuring a built-in advice block and a status bar with region and software version data, the dashboard provides instant access to all automation and security tools in real time.",
-  },
-  {
-    id: "game",
-    title: "Game page",
-    image: Game,
-    description:
-      "The Games page is a high-performance control center designed for the seamless execution and management of automated gaming sessions. It enables users to initialize processes across multiple accounts, monitor real-time farm progress, and manage active game instances with precision. By integrating granular session controls with instant status feedback, the page ensures a streamlined transition from account activation to full-scale automation and performance tracking.",
-  },
-  {
-    id: "accounts",
-    title: "Accounts page",
-    image: Accounts,
-    description:
-      "The Accounts page is a robust management hub for the secure organization and synchronization of all linked profiles. It provides a structured environment for adding, authenticating, and categorizing multiple Steam accounts with end-end data integrity. With a focus on intuitive navigation and rapid profile switching, this workspace allows users to maintain full control over their account database, ensuring that every identity is verified and ready for seamless integration.",
-  },
-];
-
-const currentIndex = ref(0);
-
-const nextSlide = () => {
-  currentIndex.value = (currentIndex.value + 1) % slides.length;
-};
-
-const prevSlide = () => {
-  currentIndex.value = (currentIndex.value - 1 + slides.length) % slides.length;
-};
-
-const getSlideClass = (index) => {
-  if (index === currentIndex.value) return "slide-active";
-  else if (index === (currentIndex.value - 1 + slides.length) % slides.length)
-    return "slide-prev";
-  else return "slide-next";
-};
-
-onMounted(() => {
-  AOS.refresh();
-});
-</script>
-
 <template>
-  <section
-    id="features"
-    class="flex flex-col items-center justify-center py-24 px-5 relative bg-[#000000] w-full max-w-[1200px] mx-auto rounded-[40px] overflow-hidden my-20"
-  >
+  <section id="features" class="relative py-16 font-sans text-white md:py-24">
+    <!-- Decorative glow behind the screenshots -->
     <div
-      class="absolute w-[736px] h-[563px] top-24 left-1/2 -translate-x-1/2 bg-[#560000] blur-[60px] rounded-full z-0 pointer-events-none"
-    />
+      aria-hidden="true"
+      class="pointer-events-none absolute -z-10 left-1/2 top-24 h-[240px] w-full max-w-[736px] -translate-x-1/2 rounded-full bg-[#560000] blur-[60px] md:h-[300px]"
+    ></div>
 
-    <h2
-      data-aos="fade-up"
-      data-aos-duration="800"
-      class="text-white text-[32px] font-bold font-Montserrat leading-[39px] text-center z-10 mb-16"
-    >
-      Features
-    </h2>
-
-    <div
-      data-aos="fade-up"
-      data-aos-duration="800"
-      data-aos-delay="150"
-      class="relative w-full max-w-[1040px] h-[620px] flex flex-col items-center z-10"
-    >
-      <div class="relative w-full h-[421px] flex justify-center items-center">
-        <div
-          v-for="(slide, index) in slides"
-          :key="slide.id"
-          class="absolute transition-all duration-500 ease-in-out rounded-[20px] overflow-hidden bg-black"
-          :class="getSlideClass(index)"
-        >
-          <img
-            :src="slide.image"
-            :alt="slide.title"
-            width="736"
-            height="421"
-            loading="lazy"
-            decoding="async"
-            class="w-full h-full object-cover"
-          />
-          <div
-            v-if="index !== currentIndex"
-            class="absolute inset-0 bg-black/60 pointer-events-none transition-opacity duration-500"
-          />
-        </div>
-      </div>
+    <div class="relative z-10">
+      <h2
+        data-aos="fade-up"
+        class="m-0 text-center text-2xl font-bold md:text-[32px] md:leading-[39px]"
+      >
+        {{ t("features.title") }}
+      </h2>
 
       <div
-        class="w-full mt-10 px-8 flex flex-col gap-4 text-center items-center h-[175px]"
+        role="region"
+        aria-roledescription="carousel"
+        :aria-label="t('features.carouselLabel')"
+        data-aos="fade-up"
+        data-aos-delay="150"
+        class="mt-8 md:mt-16"
+        @keydown.left="prev"
+        @keydown.right="next"
       >
-        <transition name="fade" mode="out-in">
+        <div class="relative mx-auto max-w-site px-6 md:px-0">
+          <!-- Slides: one centered, the neighbours peek out from behind on md+ -->
           <div
-            :key="currentIndex"
-            class="w-full max-w-[976px] flex flex-col gap-4"
+            class="relative aspect-[736/421] touch-pan-y overflow-hidden md:aspect-[1200/421] md:overflow-visible"
+            @touchstart.passive="onTouchStart"
+            @touchend.passive="onTouchEnd"
           >
-            <h3
-              class="text-white text-[32px] font-semibold font-Montserrat leading-[39px]"
+            <div
+              v-for="(slide, index) in slides"
+              :key="slide.id"
+              role="group"
+              aria-roledescription="slide"
+              :aria-label="`${index + 1} / ${slides.length}`"
+              :aria-hidden="index !== current ? 'true' : undefined"
+              class="absolute top-1/2 aspect-[736/421] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-xl bg-black transition-all duration-500 ease-in-out motion-reduce:transition-none md:rounded-[20px]"
+              :class="slideClass(index)"
             >
-              {{ slides[currentIndex].title }}
-            </h3>
-            <p
-              class="text-[#F5F5F5] text-[20px] font-normal font-Montserrat leading-[24px] text-justify"
-            >
-              {{ slides[currentIndex].description }}
-            </p>
+              <img
+                :src="slide.image"
+                :alt="t('features.imageAlt', { title: t(`features.${slide.id}.title`) })"
+                width="1920"
+                height="1080"
+                loading="lazy"
+                decoding="async"
+                class="h-full w-full object-cover"
+              />
+              <div
+                v-if="index !== current"
+                aria-hidden="true"
+                class="absolute inset-0 bg-black/30"
+              ></div>
+            </div>
+
+            <!-- Fade of the screenshots into the description -->
+            <div
+              aria-hidden="true"
+              class="pointer-events-none absolute inset-x-0 bottom-0 z-20 hidden h-[45%] bg-[linear-gradient(180deg,rgba(0,0,0,0)_0%,#000000_100%)] md:block"
+            ></div>
           </div>
-        </transition>
+
+          <!-- Arrows (and scroll indicator on mobile); md:contents lets the buttons sit over the slides -->
+          <div class="mt-6 flex items-center justify-center gap-6 md:contents">
+            <CarouselButton
+              direction="prev"
+              :label="t('features.prev')"
+              class="md:absolute md:left-[6.67%] md:top-[calc(50%_-_32px)] md:z-30"
+              @click="prev"
+            />
+
+            <ol class="m-0 flex list-none items-center gap-2 p-0 md:hidden">
+              <li v-for="(slide, index) in slides" :key="slide.id">
+                <button
+                  type="button"
+                  :aria-label="t('features.goTo', { title: t(`features.${slide.id}.title`) })"
+                  :aria-current="index === current ? 'true' : undefined"
+                  class="flex cursor-pointer items-center py-3"
+                  @click="current = index"
+                >
+                  <span
+                    class="block h-1 rounded-full transition-all duration-300"
+                    :class="index === current ? 'w-10 bg-primary-50' : 'w-5 bg-ink-80'"
+                  ></span>
+                </button>
+              </li>
+            </ol>
+
+            <CarouselButton
+              direction="next"
+              :label="t('features.next')"
+              class="md:absolute md:right-[6.67%] md:top-[calc(50%_-_32px)] md:z-30"
+              @click="next"
+            />
+          </div>
+        </div>
+
+        <!-- All descriptions share one grid cell so the height never jumps between slides -->
+        <Container class="mt-4 md:mt-2">
+          <div class="mx-auto grid max-w-[1040px]" aria-live="polite">
+            <div
+              v-for="(slide, index) in slides"
+              :key="slide.id"
+              class="col-start-1 row-start-1 flex flex-col gap-3 transition-opacity duration-300 motion-reduce:transition-none md:gap-4"
+              :class="index === current ? 'opacity-100' : 'invisible opacity-0'"
+              :aria-hidden="index !== current ? 'true' : undefined"
+            >
+              <h3 class="m-0 text-2xl font-semibold md:text-[32px] md:leading-[39px]">
+                {{ t(`features.${slide.id}.title`) }}
+              </h3>
+              <p class="m-0 text-base leading-6 text-ink-10 md:text-justify md:text-xl">
+                {{ t(`features.${slide.id}.description`) }}
+              </p>
+            </div>
+          </div>
+        </Container>
       </div>
-
-      <button
-        @click="prevSlide"
-        class="absolute left-[80px] top-[180px] w-[64px] h-[62px] bg-[#1F1E1E] border-2 border-[#434343] rounded-full flex items-center justify-center hover:border-white transition-colors duration-300 z-20 group"
-      >
-        <ChevronLeft
-          class="text-white w-8 h-8 group-hover:-translate-x-1 transition-transform"
-        />
-      </button>
-
-      <button
-        @click="nextSlide"
-        class="absolute right-[80px] top-[180px] w-[64px] h-[62px] bg-[#1F1E1E] border-2 border-[#434343] rounded-full flex items-center justify-center hover:border-white transition-colors duration-300 z-20 group"
-      >
-        <ChevronRight
-          class="text-white w-8 h-8 group-hover:translate-x-1 transition-transform"
-        />
-      </button>
     </div>
   </section>
 </template>
 
-<style scoped>
-.fade-enter-active,
-.fade-leave-active {
-  transition:
-    opacity 0.3s ease,
-    transform 0.3s ease;
-}
-.fade-enter-from {
-  opacity: 0;
-  transform: translateY(10px);
-}
-.fade-leave-to {
-  opacity: 0;
-  transform: translateY(-10px);
-}
+<script setup>
+import { ref } from "vue";
+import { useI18n } from "vue-i18n";
+import Container from "@/components/ui/Container.vue";
+import CarouselButton from "@/components/ui/CarouselButton.vue";
+import mainImage from "@/assets/images/feature-main.webp";
+import gameImage from "@/assets/images/feature-game.webp";
+import accountsImage from "@/assets/images/feature-accounts.webp";
 
-.slide-active {
-  width: 736px;
-  height: 421px;
-  z-index: 10;
-  transform: translateX(0) scale(1);
-  box-shadow:
-    -32px -20px 120px rgba(121, 91, 255, 0.24),
-    32px 20px 120px rgba(121, 91, 255, 0.24);
-  opacity: 1;
-}
-.slide-prev {
-  width: 600px;
-  height: 338px;
-  z-index: 5;
-  transform: translateX(-220px) scale(0.9);
-  opacity: 0.8;
-}
-.slide-next {
-  width: 600px;
-  height: 338px;
-  z-index: 5;
-  transform: translateX(220px) scale(0.9);
-  opacity: 0.8;
-}
-</style>
+const { t } = useI18n();
+
+const slides = [
+  { id: "main", image: mainImage },
+  { id: "game", image: gameImage },
+  { id: "accounts", image: accountsImage },
+];
+
+const current = ref(0);
+
+// The carousel loops: the neighbours shown behind the active slide wrap around too.
+const next = () => (current.value = (current.value + 1) % slides.length);
+const prev = () => (current.value = (current.value - 1 + slides.length) % slides.length);
+
+// 0 = active, 1 = right neighbour, 2 = left neighbour. On mobile the neighbours wait off-screen.
+const slideClass = (index) => {
+  const offset = (index - current.value + slides.length) % slides.length;
+  if (offset === 0)
+    return "left-1/2 z-10 w-full opacity-100 shadow-hero-frame-sm md:w-[61.33%] md:shadow-hero-frame";
+  if (offset === 1)
+    return "left-[150%] z-0 w-full opacity-0 md:left-[68.33%] md:w-1/2 md:scale-90 md:opacity-80";
+  return "left-[-50%] z-0 w-full opacity-0 md:left-[31.67%] md:w-1/2 md:scale-90 md:opacity-80";
+};
+
+let touchStartX = null;
+const onTouchStart = (e) => {
+  touchStartX = e.changedTouches[0].clientX;
+};
+const onTouchEnd = (e) => {
+  if (touchStartX === null) return;
+  const dx = e.changedTouches[0].clientX - touchStartX;
+  touchStartX = null;
+  if (Math.abs(dx) < 40) return;
+  if (dx < 0) next();
+  else prev();
+};
+</script>

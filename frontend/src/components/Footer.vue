@@ -1,109 +1,73 @@
 <template>
-  <div
-    class="w-full bg-black flex justify-center font-Montserrat border-t border-[#434343]"
-  >
-    <div
-      class="box-border flex flex-row justify-between items-center px-[80px] py-[96px] gap-[181px] w-[1200px] h-[545px]"
-    >
+  <footer class="w-full border-t border-ink-80 font-sans">
+    <Container class="py-[52px] md:py-24">
       <div
-        class="flex flex-row justify-between items-start p-[52px] gap-[177px] w-[1040px] h-[401px] bg-transparent mx-auto rounded-[40px]"
+        class="flex flex-col gap-[52px] lg:flex-row lg:justify-between lg:p-[52px]"
       >
-        <div
-          class="flex flex-col items-start gap-[24px] w-[383px] h-[210px] mx-auto"
-        >
-          <div class="flex flex-row items-center gap-[12px] w-[383px] h-[56px]">
-            <Logo class="w-[56px] h-[56px] justify-center"></Logo>
-            <span
-              class="font-Montserrat font-semibold text-[24px] leading-[26px] flex items-center text-white"
-            >
+        <!-- Brand -->
+        <div class="flex flex-col gap-6 lg:w-[383px] lg:shrink">
+          <div class="flex items-center gap-3">
+            <Logo class="size-14 shrink-0" />
+            <span class="font-inter text-2xl font-semibold leading-[26px] text-white">
               REDSOFT
             </span>
           </div>
-
           <p
-            class="w-[383px] h-[130px] font-Montserrat font-normal text-[20px] leading-[26px] flex items-center text-[#D9D9D9] m-0"
+            class="m-0 font-inter text-base leading-[22px] text-ink-30 lg:text-xl lg:leading-[26px]"
           >
-            Advanced automation and management tools for Steam. Professional
-            dashboard, real-time monitoring, and secure stealth algorithms. Take
-            full control of your assets.
+            {{ t("footer.description") }}
           </p>
         </div>
 
-        <div
-          class="flex flex-row items-start gap-[120px] w-[415px] h-[297px] mx-auto"
-        >
-          <div class="flex flex-col items-start gap-[52px] w-[120px] h-[297px]">
-            <h4
-              class="w-full h-[29px] font-semibold text-[24px] leading-[29px] text-white m-0"
-            >
-              Product
+        <!-- Link columns -->
+        <div class="flex gap-8 lg:gap-12 wide:gap-[120px]">
+          <nav :aria-label="t('footer.product')" class="flex flex-col gap-8 lg:gap-[52px]">
+            <h4 class="m-0 text-2xl font-semibold text-white">
+              {{ t("footer.product") }}
             </h4>
+            <ul class="m-0 flex list-none flex-col gap-4 p-0 lg:gap-6">
+              <li v-for="id in productLinks" :key="id">
+                <a
+                  :href="`#${id}`"
+                  class="text-base text-ink-30 transition-colors hover:text-white lg:text-xl"
+                  @click.prevent="scrollToSection(id)"
+                >
+                  {{ t(`footer.productLinks.${id}`) }}
+                </a>
+              </li>
+            </ul>
+          </nav>
 
-            <div class="flex flex-col items-start gap-[24px] w-full h-[216px]">
-              <a
-                href="#"
-                class="w-full h-[24px] font-normal text-[20px] leading-[24px] text-[#D9D9D9] hover:text-white transition-colors decoration-transparent"
-                >About us</a
-              >
-              <a
-                href="#"
-                class="w-full h-[24px] font-normal text-[20px] leading-[24px] text-[#D9D9D9] hover:text-white transition-colors decoration-transparent"
-                >Features</a
-              >
-              <a
-                href="#"
-                class="w-full h-[24px] font-normal text-[20px] leading-[24px] text-[#D9D9D9] hover:text-white transition-colors decoration-transparent"
-                >Advantages</a
-              >
-              <a
-                href="#"
-                class="w-full h-[24px] font-normal text-[20px] leading-[24px] text-[#D9D9D9] hover:text-white transition-colors decoration-transparent"
-                >FAQ</a
-              >
-              <a
-                href="#"
-                class="w-full h-[24px] font-normal text-[20px] leading-[24px] text-[#D9D9D9] hover:text-white transition-colors decoration-transparent"
-                >Pricing</a
-              >
-            </div>
-          </div>
-
-          <div class="flex flex-col items-start gap-[52px] w-[175px] h-[249px]">
-            <h4
-              class="w-full h-[29px] font-semibold text-[24px] leading-[29px] text-white m-0"
-            >
-              Legal & Safety
+          <div class="flex flex-col gap-8 lg:gap-[52px]">
+            <h4 class="m-0 text-2xl font-semibold text-white">
+              {{ t("footer.legal") }}
             </h4>
-
-            <div class="flex flex-col items-start gap-[24px] w-full h-[168px]">
-              <a
-                href="#"
-                class="w-full h-[24px] font-normal text-[20px] leading-[24px] text-[#D9D9D9] hover:text-white transition-colors decoration-transparent"
-                >Terms of Service</a
+            <!-- No legal pages exist yet, so these are plain text, not links. -->
+            <ul class="m-0 flex list-none flex-col gap-4 p-0 lg:gap-6">
+              <li
+                v-for="key in legalLinks"
+                :key="key"
+                class="text-base text-ink-30 lg:text-xl"
               >
-              <a
-                href="#"
-                class="w-full h-[24px] font-normal text-[20px] leading-[24px] text-[#D9D9D9] hover:text-white transition-colors decoration-transparent"
-                >Privacy Policy</a
-              >
-              <a
-                href="#"
-                class="w-full h-[24px] font-normal text-[20px] leading-[24px] text-[#D9D9D9] hover:text-white transition-colors decoration-transparent"
-                >Cookie Policy</a
-              >
-              <a
-                href="#"
-                class="w-full h-[24px] font-normal text-[20px] leading-[24px] text-[#D9D9D9] hover:text-white transition-colors decoration-transparent"
-                >Refund Policy</a
-              >
-            </div>
+                {{ t(`footer.legalLinks.${key}`) }}
+              </li>
+            </ul>
           </div>
         </div>
       </div>
-    </div>
-  </div>
+    </Container>
+  </footer>
 </template>
 
 <script setup>
-import Logo from "../assets/logo.vue";
+import { useI18n } from "vue-i18n";
+import Logo from "@/assets/logo.vue";
+import Container from "@/components/ui/Container.vue";
+import { scrollToSection } from "@/utils/scroll";
+
+const { t } = useI18n();
+
+// Keys double as the target section ids and as i18n keys (footer.productLinks.*).
+const productLinks = ["about", "features", "advantages", "faq", "pricing"];
+const legalLinks = ["terms", "privacy", "cookies", "refund"];
 </script>

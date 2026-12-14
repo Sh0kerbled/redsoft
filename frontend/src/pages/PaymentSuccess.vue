@@ -1,35 +1,41 @@
 <template>
-  <section
-    class="min-h-screen flex flex-col items-center justify-center bg-[#0a0a0a] font-Montserrat"
-  >
-    <div class="flex flex-col items-center gap-6 text-center px-4">
-      <div
-        class="w-[72px] h-[72px] rounded-full bg-[#8B0000] flex items-center justify-center shadow-[0px_0px_20px_4px_#3E1112]"
-      >
+  <div class="flex min-h-screen flex-col bg-black font-sans text-white">
+    <Navbar class="sticky top-0 z-50" />
+
+    <main class="flex flex-1 flex-col items-center justify-center px-4 py-16">
+      <div class="flex flex-col items-center gap-6 text-center">
         <div
-          class="w-[28px] h-[18px] border-l-[3px] border-b-[3px] border-white -rotate-45 -translate-y-[3px]"
-        ></div>
+          class="flex size-[72px] items-center justify-center rounded-full bg-primary shadow-[0_0_20px_4px_#3e1112]"
+        >
+          <Check class="size-9 text-white" aria-hidden="true" />
+        </div>
+        <h1 class="m-0 text-2xl font-bold text-white sm:text-[32px]">
+          {{ t("payment.successTitle") }}
+        </h1>
+        <p class="m-0 max-w-[400px] text-base text-ink-30 sm:text-lg">
+          {{ t("payment.successText") }}
+        </p>
+        <Button to="/" glow class="mt-4 px-12 py-3 text-lg font-semibold">
+          {{ t("payment.successButton") }}
+        </Button>
       </div>
-      <h1 class="text-white text-[32px] font-bold">Payment Successful!</h1>
-      <p class="text-[#D9D9D9] text-[18px] max-w-[400px]">
-        Your subscription has been activated. Enjoy your plan!
-      </p>
-      <button
-        @click="router.push('/')"
-        class="mt-4 px-[48px] py-[12px] bg-[#8B0000] text-white text-[18px] rounded-[12px] hover:bg-[#a00000] transition-colors shadow-[0px_0px_7px_1px_#3E1112]"
-      >
-        Go Home
-      </button>
-    </div>
-  </section>
+    </main>
+
+    <Footer />
+  </div>
 </template>
 
 <script setup>
 import { onMounted } from "vue";
-import { useRouter, useRoute } from "vue-router";
-import api from "@/api/client";
+import { useRoute } from "vue-router";
+import { useI18n } from "vue-i18n";
+import { Check } from "lucide-vue-next";
+import api, { errorMessage } from "@/api/client";
+import Navbar from "@/components/Navbar.vue";
+import Footer from "@/components/Footer.vue";
+import Button from "@/components/ui/Button.vue";
 
-const router = useRouter();
+const { t } = useI18n();
 const route = useRoute();
 
 onMounted(async () => {
@@ -42,7 +48,8 @@ onMounted(async () => {
       subscription_id: subscriptionId,
     });
   } catch (err) {
-    console.error("Activation error:", err);
+    // Don't log the raw error: it embeds the request config incl. the Authorization header.
+    console.error("Activation error:", err.response?.status, errorMessage(err));
   }
 });
 </script>

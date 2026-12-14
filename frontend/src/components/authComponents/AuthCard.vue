@@ -1,457 +1,260 @@
 <template>
-  <div class="w-full my-10 bg-black flex flex-col items-center justify-center">
+  <div
+    class="relative w-full max-w-[1040px] overflow-hidden rounded-[28px] bg-black shadow-[0_0_12px_rgba(255,255,255,0.5)] lg:h-[682px] lg:rounded-[40px]"
+  >
+    <!-- Decorative rings (desktop only) -->
+    <div class="pointer-events-none absolute inset-0 hidden lg:block" aria-hidden="true">
+      <NikolayCircles class="absolute left-0 top-0" />
+      <NikolayCirclesBlue class="absolute left-[85.6%] top-[78%]" />
+    </div>
+
+    <!-- Sign in -->
     <div
-      class="relative w-[1040px] h-[682px] bg-black shadow-[0_0_12px_rgba(255,255,255,0.5)] rounded-[40px] overflow-hidden"
+      class="flex flex-col items-center justify-center px-6 py-10 transition-all duration-700 ease-in-out sm:px-10 lg:absolute lg:inset-y-0 lg:left-0 lg:z-10 lg:w-[53.75%] lg:py-0"
+      :class="
+        isSignUpActive
+          ? 'max-lg:hidden lg:pointer-events-none lg:translate-x-[86%] lg:opacity-0'
+          : 'lg:translate-x-0 lg:opacity-100'
+      "
+      :aria-hidden="isSignUpActive ? 'true' : undefined"
+      :inert="isSignUpActive ? '' : undefined"
     >
-      <NikolayCircles />
-      <NikolayCirclesBlue class="absolute left-[890px] top-[532px]" />
+      <div class="flex w-full max-w-[479px] flex-col items-center gap-8 lg:gap-[52px]">
+        <h1 class="m-0 text-center text-[32px] font-bold leading-tight text-white sm:text-[40px]">
+          {{ t("auth.signInTitle") }}
+        </h1>
+        <div class="flex w-full flex-col items-center gap-5">
+          <p class="m-0 text-center text-base text-white sm:text-xl">
+            {{ t("auth.signInSubtitle") }}
+          </p>
+          <form class="flex w-full flex-col gap-3" novalidate @submit.prevent="submitLogin">
+            <AuthField
+              id="login-email"
+              v-model="loginData.email"
+              type="email"
+              name="email"
+              autocomplete="email"
+              :label="t('auth.email')"
+              :error="loginErrors.email"
+              @update:model-value="loginErrors.email = ''"
+            />
+            <AuthField
+              id="login-password"
+              v-model="loginData.password"
+              type="password"
+              name="password"
+              autocomplete="current-password"
+              :label="t('auth.password')"
+              :error="loginErrors.password"
+              @update:model-value="loginErrors.password = ''"
+            />
 
-      <div
-        class="absolute top-0 left-0 w-[559px] h-full flex flex-col items-center justify-center z-10 transition-all duration-700 ease-in-out"
-        :class="
-          isSignUpActive
-            ? 'translate-x-[481px] opacity-0 pointer-events-none'
-            : 'translate-x-0 opacity-100'
-        "
-      >
-        <div class="flex flex-col items-center gap-[52px] w-[479px]">
-          <h1
-            class="font-bold text-[40px] leading-[49px] text-center text-white m-0"
-          >
-            Sign In
-          </h1>
-          <div class="flex flex-col items-center gap-[20px] w-full">
-            <p class="font-normal text-[20px] text-center text-white m-0">
-              Use your E-mail and Password
-            </p>
-            <div class="flex flex-col gap-[32px] w-full">
-              <form
-                @submit.prevent="submitLogin"
-                class="flex flex-col gap-[12px] w-full"
-              >
-                <div
-                  class="flex items-center px-[24px] h-[72px] rounded-[20px] transition-colors"
-                  :class="
-                    loginErrors.email
-                      ? 'bg-[#3a1a1a] border border-red-500'
-                      : 'bg-[#1F1E1E]'
-                  "
-                >
-                  <input
-                    v-model="loginData.email"
-                    type="email"
-                    placeholder="E-mail"
-                    @input="loginErrors.email = ''"
-                    class="flex-grow bg-transparent font-normal text-[20px] text-white outline-none placeholder-white/50"
-                  />
-                </div>
-                <p
-                  v-if="loginErrors.email"
-                  class="text-red-400 text-[14px] -mt-2 ml-2"
-                >
-                  {{ loginErrors.email }}
-                </p>
-
-                <div
-                  class="flex items-center px-[24px] h-[72px] rounded-[20px] transition-colors"
-                  :class="
-                    loginErrors.password
-                      ? 'bg-[#3a1a1a] border border-red-500'
-                      : 'bg-[#1F1E1E]'
-                  "
-                >
-                  <input
-                    v-model="loginData.password"
-                    :type="showLoginPassword ? 'text' : 'password'"
-                    placeholder="Password"
-                    @input="loginErrors.password = ''"
-                    class="flex-grow bg-transparent font-normal text-[20px] text-white outline-none placeholder-white/50"
-                  />
-                  <button
-                    type="button"
-                    @click="showLoginPassword = !showLoginPassword"
-                    class="text-white/50 hover:text-white transition-colors ml-2"
-                  >
-                    <svg
-                      v-if="showLoginPassword"
-                      xmlns="http://www.w3.org/2000/svg"
-                      class="w-5 h-5"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                    >
-                      <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-width="2"
-                        d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 4.411m0 0L21 21"
-                      />
-                    </svg>
-                    <svg
-                      v-else
-                      xmlns="http://www.w3.org/2000/svg"
-                      class="w-5 h-5"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                    >
-                      <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-width="2"
-                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                      />
-                      <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-width="2"
-                        d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
-                      />
-                    </svg>
-                  </button>
-                </div>
-                <p
-                  v-if="loginErrors.password"
-                  class="text-red-400 text-[14px] -mt-2 ml-2"
-                >
-                  {{ loginErrors.password }}
-                </p>
-
-                <a
-                  href="#"
-                  class="font-normal text-[20px] leading-[24px] text-white hover:underline flex justify-center"
-                >
-                  Forgot your password?
-                </a>
-
-                <transition name="fade">
-                  <p
-                    v-if="loginError"
-                    class="text-red-400 text-[15px] text-center"
-                  >
-                    {{ loginError }}
-                  </p>
-                  <p
-                    v-else-if="loginSuccess"
-                    class="text-green-400 text-[15px] text-center"
-                  >
-                    {{ loginSuccess }}
-                  </p>
-                </transition>
-
-                <button
-                  type="submit"
-                  :disabled="isLoginLoading"
-                  class="flex items-center justify-center gap-2 w-[199px] h-[56px] bg-[#8B0000] shadow-[0_0_7px_1px_#3E1112] rounded-[12px] hover:bg-[#a00000] transition-colors mx-auto disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  <svg
-                    v-if="isLoginLoading"
-                    class="animate-spin w-5 h-5 text-white"
-                    xmlns="http://www.w3.org/2000/svg"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                  >
-                    <circle
-                      class="opacity-25"
-                      cx="12"
-                      cy="12"
-                      r="10"
-                      stroke="currentColor"
-                      stroke-width="4"
-                    />
-                    <path
-                      class="opacity-75"
-                      fill="currentColor"
-                      d="M4 12a8 8 0 018-8v8H4z"
-                    />
-                  </svg>
-                  <span class="font-semibold text-[20px] text-white">
-                    {{ isLoginLoading ? "Signing in..." : "Sign in" }}
-                  </span>
-                </button>
-              </form>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div
-        class="absolute top-0 left-0 w-[559px] h-full flex flex-col items-center justify-center z-10 transition-all duration-700 ease-in-out"
-        :class="
-          isSignUpActive
-            ? 'translate-x-[481px] opacity-100 pointer-events-auto'
-            : 'translate-x-0 opacity-0 pointer-events-none'
-        "
-      >
-        <div class="flex flex-col items-center gap-[40px] w-[479px]">
-          <h1
-            class="font-bold text-[40px] leading-[49px] text-center text-white m-0"
-          >
-            Create Account
-          </h1>
-          <div class="flex flex-col items-center gap-[20px] w-full">
-            <p class="font-normal text-[20px] text-center text-white m-0">
-              Use your E-mail for registration
-            </p>
-            <form
-              @submit.prevent="submitForm"
-              class="flex flex-col gap-[32px] w-full"
+            <a
+              href="#"
+              class="flex justify-center text-base text-white hover:underline sm:text-xl"
+              @click.prevent
             >
-              <div class="flex flex-col gap-[12px] w-full">
-                <div
-                  class="flex items-center px-[24px] h-[72px] rounded-[20px] transition-colors"
-                  :class="
-                    registerErrors.username
-                      ? 'bg-[#3a1a1a] border border-red-500'
-                      : 'bg-[#1F1E1E]'
-                  "
-                >
-                  <input
-                    v-model="formData.username"
-                    type="text"
-                    placeholder="Name"
-                    @input="registerErrors.username = ''"
-                    class="flex-grow bg-transparent font-normal text-[20px] text-white outline-none placeholder-white/50"
-                  />
-                </div>
-                <p
-                  v-if="registerErrors.username"
-                  class="text-red-400 text-[14px] -mt-2 ml-2"
-                >
-                  {{ registerErrors.username }}
-                </p>
+              {{ t("auth.forgot") }}
+            </a>
 
-                <div
-                  class="flex items-center px-[24px] h-[72px] rounded-[20px] transition-colors"
-                  :class="
-                    registerErrors.email
-                      ? 'bg-[#3a1a1a] border border-red-500'
-                      : 'bg-[#1F1E1E]'
-                  "
-                >
-                  <input
-                    v-model="formData.email"
-                    type="email"
-                    placeholder="E-mail"
-                    @input="registerErrors.email = ''"
-                    class="flex-grow bg-transparent font-normal text-[20px] text-white outline-none placeholder-white/50"
-                  />
-                </div>
-                <p
-                  v-if="registerErrors.email"
-                  class="text-red-400 text-[14px] -mt-2 ml-2"
-                >
-                  {{ registerErrors.email }}
-                </p>
+            <transition name="fade">
+              <p v-if="loginError" role="alert" class="m-0 text-center text-[15px] text-red-400">
+                {{ loginError }}
+              </p>
+              <p v-else-if="loginSuccess" role="status" class="m-0 text-center text-[15px] text-green-400">
+                {{ loginSuccess }}
+              </p>
+            </transition>
 
-                <div
-                  class="flex items-center px-[24px] h-[72px] rounded-[20px] transition-colors"
-                  :class="
-                    registerErrors.password
-                      ? 'bg-[#3a1a1a] border border-red-500'
-                      : 'bg-[#1F1E1E]'
-                  "
-                >
-                  <input
-                    v-model="formData.password"
-                    :type="showRegisterPassword ? 'text' : 'password'"
-                    placeholder="Password"
-                    @input="registerErrors.password = ''"
-                    class="flex-grow bg-transparent font-normal text-[20px] text-white outline-none placeholder-white/50"
-                  />
-                  <button
-                    type="button"
-                    @click="showRegisterPassword = !showRegisterPassword"
-                    class="text-white/50 hover:text-white transition-colors ml-2"
-                  >
-                    <svg
-                      v-if="showRegisterPassword"
-                      xmlns="http://www.w3.org/2000/svg"
-                      class="w-5 h-5"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                    >
-                      <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-width="2"
-                        d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 4.411m0 0L21 21"
-                      />
-                    </svg>
-                    <svg
-                      v-else
-                      xmlns="http://www.w3.org/2000/svg"
-                      class="w-5 h-5"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                    >
-                      <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-width="2"
-                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                      />
-                      <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-width="2"
-                        d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
-                      />
-                    </svg>
-                  </button>
-                </div>
-                <p
-                  v-if="registerErrors.password"
-                  class="text-red-400 text-[14px] -mt-2 ml-2"
-                >
-                  {{ registerErrors.password }}
-                </p>
+            <button
+              type="submit"
+              :disabled="isLoginLoading"
+              class="mx-auto flex h-14 w-full max-w-[199px] cursor-pointer items-center justify-center gap-2 rounded-btn bg-primary text-xl font-semibold text-white shadow-primary-glow transition-colors hover:bg-primary-90 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <Loader2 v-if="isLoginLoading" class="size-5 animate-spin" aria-hidden="true" />
+              {{ isLoginLoading ? t("auth.signInLoading") : t("auth.signInSubmit") }}
+            </button>
+          </form>
+        </div>
 
-                <div v-if="formData.password" class="flex gap-1 px-1">
+        <p class="m-0 text-center text-base text-ink-30 lg:hidden">
+          {{ t("auth.noAccount") }}
+          <button
+            type="button"
+            class="cursor-pointer font-semibold text-white underline underline-offset-4"
+            @click="togglePanel"
+          >
+            {{ t("auth.helloButton") }}
+          </button>
+        </p>
+      </div>
+    </div>
+
+    <!-- Sign up -->
+    <div
+      class="flex flex-col items-center justify-center px-6 py-10 transition-all duration-700 ease-in-out sm:px-10 lg:absolute lg:inset-y-0 lg:right-0 lg:z-10 lg:w-[53.75%] lg:py-0"
+      :class="
+        isSignUpActive
+          ? 'lg:translate-x-0 lg:opacity-100'
+          : 'max-lg:hidden lg:pointer-events-none lg:-translate-x-[86%] lg:opacity-0'
+      "
+      :aria-hidden="isSignUpActive ? undefined : 'true'"
+      :inert="isSignUpActive ? undefined : ''"
+    >
+      <div class="flex w-full max-w-[479px] flex-col items-center gap-8 lg:gap-10">
+        <h1 class="m-0 text-center text-[32px] font-bold leading-tight text-white sm:text-[40px]">
+          {{ t("auth.signUpTitle") }}
+        </h1>
+        <div class="flex w-full flex-col items-center gap-5">
+          <p class="m-0 text-center text-base text-white sm:text-xl">
+            {{ t("auth.signUpSubtitle") }}
+          </p>
+          <form class="flex w-full flex-col gap-6" novalidate @submit.prevent="submitForm">
+            <div class="flex w-full flex-col gap-3">
+              <AuthField
+                id="register-name"
+                v-model="formData.username"
+                name="username"
+                autocomplete="username"
+                :label="t('auth.name')"
+                :error="registerErrors.username"
+                @update:model-value="registerErrors.username = ''"
+              />
+              <AuthField
+                id="register-email"
+                v-model="formData.email"
+                type="email"
+                name="email"
+                autocomplete="email"
+                :label="t('auth.email')"
+                :error="registerErrors.email"
+                @update:model-value="registerErrors.email = ''"
+              />
+              <AuthField
+                id="register-password"
+                v-model="formData.password"
+                type="password"
+                name="password"
+                autocomplete="new-password"
+                :label="t('auth.password')"
+                :error="registerErrors.password"
+                @update:model-value="registerErrors.password = ''"
+              />
+
+              <div v-if="formData.password" class="flex flex-col gap-2">
+                <div class="flex gap-1 px-1" aria-hidden="true">
                   <div
                     v-for="i in 4"
                     :key="i"
                     class="h-1 flex-1 rounded-full transition-all duration-300"
-                    :class="
-                      passwordStrength >= i
-                        ? passwordStrengthColor
-                        : 'bg-[#434343]'
-                    "
+                    :class="passwordStrength >= i ? passwordStrengthColor : 'bg-ink-80'"
                   ></div>
                 </div>
-                <p
-                  v-if="formData.password"
-                  class="text-[13px] ml-1 -mt-2"
-                  :class="passwordStrengthTextColor"
-                >
-                  {{ passwordStrengthLabel }}
+                <p class="m-0 ml-1 text-[13px]" :class="passwordStrengthTextColor">
+                  {{ t("auth.strength") }}: {{ passwordStrengthLabel }}
                 </p>
               </div>
+            </div>
 
-              <transition name="fade">
-                <p
-                  v-if="registerError"
-                  class="text-red-400 text-[15px] text-center -my-4"
-                >
-                  {{ registerError }}
-                </p>
-                <p
-                  v-else-if="registerSuccess"
-                  class="text-green-400 text-[15px] text-center -my-4"
-                >
-                  {{ registerSuccess }}
-                </p>
-              </transition>
+            <transition name="fade">
+              <p v-if="registerError" role="alert" class="m-0 text-center text-[15px] text-red-400">
+                {{ registerError }}
+              </p>
+              <p v-else-if="registerSuccess" role="status" class="m-0 text-center text-[15px] text-green-400">
+                {{ registerSuccess }}
+              </p>
+            </transition>
 
-              <button
-                type="submit"
-                :disabled="isRegisterLoading"
-                class="flex items-center justify-center gap-2 w-[199px] h-[56px] bg-[#1000BF] shadow-[0_0_7px_1px_#3E1112] rounded-[12px] hover:bg-[#1003A0] transition-colors mx-auto disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                <svg
-                  v-if="isRegisterLoading"
-                  class="animate-spin w-5 h-5 text-white"
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                >
-                  <circle
-                    class="opacity-25"
-                    cx="12"
-                    cy="12"
-                    r="10"
-                    stroke="currentColor"
-                    stroke-width="4"
-                  />
-                  <path
-                    class="opacity-75"
-                    fill="currentColor"
-                    d="M4 12a8 8 0 018-8v8H4z"
-                  />
-                </svg>
-                <span class="font-semibold text-[20px] text-white">
-                  {{ isRegisterLoading ? "Creating..." : "Sign Up" }}
-                </span>
-              </button>
-            </form>
-          </div>
+            <button
+              type="submit"
+              :disabled="isRegisterLoading"
+              class="mx-auto flex h-14 w-full max-w-[220px] cursor-pointer items-center justify-center gap-2 rounded-btn bg-[#1000bf] text-xl font-semibold text-white shadow-primary-glow transition-colors hover:bg-[#1003a0] disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <Loader2 v-if="isRegisterLoading" class="size-5 animate-spin" aria-hidden="true" />
+              {{ isRegisterLoading ? t("auth.signUpLoading") : t("auth.signUpSubmit") }}
+            </button>
+          </form>
         </div>
+
+        <p class="m-0 text-center text-base text-ink-30 lg:hidden">
+          {{ t("auth.haveAccount") }}
+          <button
+            type="button"
+            class="cursor-pointer font-semibold text-white underline underline-offset-4"
+            @click="togglePanel"
+          >
+            {{ t("auth.welcomeButton") }}
+          </button>
+        </p>
+      </div>
+    </div>
+
+    <!-- Sliding overlay (desktop only) -->
+    <div
+      class="absolute inset-y-0 left-0 z-20 hidden w-[46.25%] items-center justify-center overflow-hidden transition-all duration-700 ease-in-out lg:flex"
+      :class="
+        isSignUpActive
+          ? 'translate-x-0 rounded-[40px_164px_164px_40px]'
+          : 'translate-x-[116.2%] rounded-[164px_40px_40px_164px]'
+      "
+    >
+      <div
+        class="absolute inset-0 bg-[linear-gradient(90deg,#A33839_0%,#5B0002_100%)] transition-opacity duration-700 ease-in-out"
+        :class="isSignUpActive ? 'opacity-0' : 'opacity-100'"
+      ></div>
+      <div
+        class="absolute inset-0 bg-[linear-gradient(90deg,#0B005B_0%,#383BA3_100%)] transition-opacity duration-700 ease-in-out"
+        :class="isSignUpActive ? 'opacity-100' : 'opacity-0'"
+      ></div>
+
+      <div
+        class="absolute inset-0 flex flex-col items-center justify-center gap-10 px-10 transition-all duration-700 ease-in-out"
+        :class="
+          isSignUpActive
+            ? '-translate-x-full pointer-events-none opacity-0'
+            : 'translate-x-0 opacity-100'
+        "
+        :aria-hidden="isSignUpActive ? 'true' : undefined"
+        :inert="isSignUpActive ? '' : undefined"
+      >
+        <h2 class="m-0 text-center text-[32px] font-bold leading-[39px] text-white">
+          {{ t("auth.helloTitle") }}
+        </h2>
+        <p class="m-0 max-w-[339px] text-center text-xl leading-6 text-ink-20">
+          {{ t("auth.helloText") }}
+        </p>
+        <button
+          type="button"
+          class="flex h-14 min-w-[183px] cursor-pointer items-center justify-center rounded-btn bg-white px-6 text-xl font-semibold text-black transition-colors hover:bg-ink-20"
+          @click="togglePanel"
+        >
+          {{ t("auth.helloButton") }}
+        </button>
       </div>
 
       <div
-        class="absolute top-0 w-[481px] h-full z-20 flex items-center justify-center overflow-hidden transition-all duration-700 ease-in-out"
+        class="absolute inset-0 flex flex-col items-center justify-center gap-10 px-10 transition-all duration-700 ease-in-out"
         :class="
           isSignUpActive
-            ? 'translate-x-0 rounded-[40px_164px_164px_40px]'
-            : 'translate-x-[559px] rounded-[164px_40px_40px_164px]'
+            ? 'translate-x-0 opacity-100'
+            : 'translate-x-full pointer-events-none opacity-0'
         "
+        :aria-hidden="isSignUpActive ? undefined : 'true'"
+        :inert="isSignUpActive ? undefined : ''"
       >
-        <div
-          class="absolute inset-0 w-full h-full bg-[linear-gradient(90deg,#A33839_0%,#5B0002_100%)] transition-opacity duration-700 ease-in-out"
-          :class="isSignUpActive ? 'opacity-0' : 'opacity-100'"
-        ></div>
-        <div
-          class="absolute inset-0 w-full h-full bg-[linear-gradient(90deg,#0B005B_0%,#383BA3_100%)] transition-opacity duration-700 ease-in-out"
-          :class="isSignUpActive ? 'opacity-100' : 'opacity-0'"
-        ></div>
-
-        <div class="relative z-10 w-full h-full">
-          <div
-            class="absolute w-full top-[calc(50%-123.5px)] flex flex-col items-center gap-[40px] transition-all duration-700 ease-in-out"
-            :class="
-              isSignUpActive
-                ? 'opacity-0 -translate-x-full pointer-events-none'
-                : 'opacity-100 translate-x-0'
-            "
-          >
-            <h2
-              class="font-bold text-[32px] leading-[39px] text-center text-white m-0"
-            >
-              Hello, Friend!
-            </h2>
-            <p
-              class="w-[339px] font-normal text-[20px] leading-[24px] text-center text-[#E9E9E9] m-0"
-            >
-              Create an account to unlock all features and start managing your
-              Steam assets today
-            </p>
-            <button
-              @click="togglePanel"
-              class="flex items-center justify-center w-[183px] h-[56px] bg-white rounded-[12px] hover:bg-gray-200 transition-colors cursor-pointer"
-            >
-              <span class="font-semibold text-[20px] text-black">Sign up</span>
-            </button>
-          </div>
-
-          <!-- Welcome Back -->
-          <div
-            class="absolute w-full top-[calc(50%-123.5px)] flex flex-col items-center gap-[40px] transition-all duration-700 ease-in-out"
-            :class="
-              isSignUpActive
-                ? 'opacity-100 translate-x-0'
-                : 'opacity-0 translate-x-full pointer-events-none'
-            "
-          >
-            <h2
-              class="font-bold text-[32px] leading-[39px] text-center text-white m-0"
-            >
-              Welcome Back!
-            </h2>
-            <p
-              class="w-[339px] font-normal text-[20px] leading-[24px] text-center text-[#E9E9E9] m-0"
-            >
-              Enter your personal details to use all of site features
-            </p>
-            <button
-              @click="togglePanel"
-              class="flex items-center justify-center w-[183px] h-[56px] bg-white hover:bg-gray-200 rounded-[12px] transition-colors cursor-pointer"
-            >
-              <span class="font-semibold text-[20px] text-black">Sign In</span>
-            </button>
-          </div>
-        </div>
+        <h2 class="m-0 text-center text-[32px] font-bold leading-[39px] text-white">
+          {{ t("auth.welcomeTitle") }}
+        </h2>
+        <p class="m-0 max-w-[339px] text-center text-xl leading-6 text-ink-20">
+          {{ t("auth.welcomeText") }}
+        </p>
+        <button
+          type="button"
+          class="flex h-14 min-w-[183px] cursor-pointer items-center justify-center rounded-btn bg-white px-6 text-xl font-semibold text-black transition-colors hover:bg-ink-20"
+          @click="togglePanel"
+        >
+          {{ t("auth.welcomeButton") }}
+        </button>
       </div>
     </div>
   </div>
@@ -460,19 +263,21 @@
 <script setup>
 import { ref, computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import NikolayCircles from "../../assets/NikolayCircles.vue";
-import NikolayCirclesBlue from "../../assets/NikolayCirclesBlue.vue";
+import { useI18n } from "vue-i18n";
+import { Loader2 } from "lucide-vue-next";
+import NikolayCircles from "@/assets/NikolayCircles.vue";
+import NikolayCirclesBlue from "@/assets/NikolayCirclesBlue.vue";
+import AuthField from "./AuthField.vue";
 import api, { errorMessage } from "@/api/client";
 import { setSession } from "@/auth";
+import { safeNext } from "@/utils/safeNext";
 
+const { t } = useI18n();
 const router = useRouter();
 const route = useRoute();
 
-// Where to go after login: only same-site paths ("/x", not "//host" or "/\host").
-const redirectTarget = () => {
-  const next = route.query.next;
-  return typeof next === "string" && /^\/(?![/\\])/.test(next) ? next : "/";
-};
+// Where to go after login: only same-origin paths (see utils/safeNext.js).
+const redirectTarget = () => safeNext(route.query.next, location.origin);
 
 const isSignUpActive = ref(false);
 const togglePanel = () => {
@@ -484,9 +289,6 @@ const togglePanel = () => {
   loginErrors.value = { email: "", password: "" };
   registerErrors.value = { username: "", email: "", password: "" };
 };
-
-const showLoginPassword = ref(false);
-const showRegisterPassword = ref(false);
 
 const loginData = ref({ email: "", password: "" });
 const loginErrors = ref({ email: "", password: "" });
@@ -503,11 +305,11 @@ const submitLogin = async () => {
 
   let hasError = false;
   if (!validateEmail(loginData.value.email)) {
-    loginErrors.value.email = "Enter a valid email address";
+    loginErrors.value.email = t("auth.errEmail");
     hasError = true;
   }
   if (!loginData.value.password) {
-    loginErrors.value.password = "Password is required";
+    loginErrors.value.password = t("auth.errPasswordRequired");
     hasError = true;
   }
   if (hasError) return;
@@ -516,12 +318,12 @@ const submitLogin = async () => {
   try {
     const { data } = await api.post("/accounts/login/", loginData.value);
     setSession(data);
-    loginSuccess.value = "Welcome back! Redirecting...";
+    loginSuccess.value = t("auth.okLogin");
     loginData.value = { email: "", password: "" };
     const target = redirectTarget();
     setTimeout(() => router.push(target), 800);
   } catch (err) {
-    loginError.value = errorMessage(err, "Invalid email or password");
+    loginError.value = errorMessage(err, t("auth.errLogin"));
   } finally {
     isLoginLoading.value = false;
   }
@@ -534,7 +336,7 @@ const registerError = ref("");
 const registerSuccess = ref("");
 const isRegisterLoading = ref(false);
 
-// Индикатор силы пароля
+// Password strength indicator
 const passwordStrength = computed(() => {
   const p = formData.value.password;
   if (!p) return 0;
@@ -561,10 +363,10 @@ const passwordStrengthTextColor = computed(() => {
 });
 
 const passwordStrengthLabel = computed(() => {
-  if (passwordStrength.value <= 1) return "Weak";
-  if (passwordStrength.value === 2) return "Fair";
-  if (passwordStrength.value === 3) return "Good";
-  return "Strong";
+  if (passwordStrength.value <= 1) return t("auth.strengthWeak");
+  if (passwordStrength.value === 2) return t("auth.strengthFair");
+  if (passwordStrength.value === 3) return t("auth.strengthGood");
+  return t("auth.strengthStrong");
 });
 
 const submitForm = async () => {
@@ -574,15 +376,15 @@ const submitForm = async () => {
 
   let hasError = false;
   if (!formData.value.username.trim()) {
-    registerErrors.value.username = "Name is required";
+    registerErrors.value.username = t("auth.errName");
     hasError = true;
   }
   if (!validateEmail(formData.value.email)) {
-    registerErrors.value.email = "Enter a valid email address";
+    registerErrors.value.email = t("auth.errEmail");
     hasError = true;
   }
   if (formData.value.password.length < 8) {
-    registerErrors.value.password = "Password must be at least 8 characters";
+    registerErrors.value.password = t("auth.errPasswordShort");
     hasError = true;
   }
   if (hasError) return;
@@ -590,14 +392,14 @@ const submitForm = async () => {
   isRegisterLoading.value = true;
   try {
     await api.post("/accounts/register/", formData.value);
-    registerSuccess.value = "Account created! Please sign in.";
+    registerSuccess.value = t("auth.okRegister");
     formData.value = { username: "", email: "", password: "" };
     setTimeout(() => {
       isSignUpActive.value = false;
       registerSuccess.value = "";
     }, 1500);
   } catch (err) {
-    registerError.value = errorMessage(err, "Registration failed. Try again.");
+    registerError.value = errorMessage(err, t("auth.errRegister"));
   } finally {
     isRegisterLoading.value = false;
   }

@@ -1,183 +1,70 @@
-<script setup>
-import { useRouter } from "vue-router";
-import logo from "../assets/logo.vue";
-import Navbar from "./Navbar.vue";
-
-const router = useRouter();
-const goHome = () => router.push("/");
-</script>
-
 <template>
-  <Navbar class="z-30"></Navbar>
-  <div
-    class="relative min-h-screen bg-black overflow-x-hidden flex flex-col items-center"
-  >
-    <!-- Страница 404 (Ошибка 404) -->
-    <div class="relative w-full max-w-[1200px] h-[761px] mx-auto">
-      <!-- Ellipse 161: фоновое свечение -->
-      <!-- Elliptical orbit done in CSS: x and y oscillate a quarter period apart. -->
-      <div
-        class="orbit-x absolute pointer-events-none z-0"
-        style="width: 1014px; height: 1014px; left: 94px; top: -463px"
-      >
-        <div
-          class="orbit-y w-full h-full rounded-full"
-          style="
-            background: linear-gradient(
-              180deg,
-              #990000 19.38%,
-              #1000c4 138.02%
-            );
-            filter: blur(100px);
-          "
-        ></div>
+  <div class="relative isolate flex min-h-screen flex-col overflow-x-clip bg-black font-sans text-white">
+    <Navbar class="sticky top-0 z-50" />
+
+    <main
+      class="relative flex min-h-[520px] flex-1 flex-col items-center justify-center px-4 py-16 text-center lg:min-h-[661px]"
+    >
+      <!-- Background glow: an elliptical orbit done in CSS, x and y a quarter period apart. -->
+      <div class="pointer-events-none absolute left-1/2 top-11 -z-10 size-0" aria-hidden="true">
+        <div class="orbit-x glow">
+          <div class="orbit-y size-full rounded-full"></div>
+        </div>
       </div>
 
-      <!-- 404 -->
       <h1
-        class="absolute left-[321px] right-[320px] top-[120px] font-extrabold text-[200px] leading-[242px] text-center bg-clip-text z-10"
-        style="
-          background: linear-gradient(180deg, #ffffff 0%, #c4c4c4 100%);
-          -webkit-background-clip: text;
-          -webkit-text-fill-color: transparent;
-          background-clip: text;
-          filter: drop-shadow(-24px 20px 52px rgba(0, 0, 0, 0.5));
-        "
+        class="relative z-10 m-0 bg-linear-to-b from-white to-ink-40 bg-clip-text text-[120px] font-extrabold leading-none text-transparent drop-shadow-[-24px_20px_52px_rgba(0,0,0,0.5)] sm:text-[200px] sm:leading-[242px]"
       >
         404
       </h1>
 
-      <!-- We can't find that page -->
-      <h2
-        class="absolute w-[559px] left-[321px] top-[362px] font-Montserrat font-bold text-[24px] leading-[29px] text-center text-white z-10"
-      >
-        We can't find that page
+      <h2 class="relative z-10 m-0 mt-4 max-w-[559px] text-xl font-bold text-white sm:mt-0 sm:text-2xl">
+        {{ t("notFound.title") }}
       </h2>
 
-      <!-- Описание -->
-      <p
-        class="absolute w-[559px] left-[321px] top-[415px] font-Montserrat font-normal text-[20px] leading-[24px] text-center text-white z-10"
-      >
-        The page has been deleted or never existed. Try to start the search
-        again.
+      <p class="relative z-10 m-0 mt-6 max-w-[559px] text-base text-white sm:mt-[23px] sm:text-xl">
+        {{ t("notFound.text") }}
       </p>
 
-      <!-- Btn enter -->
-      <button
-        @click="goHome"
-        class="absolute w-[175px] h-[56px] top-[503px] left-1/2 -translate-x-1/2 flex items-center justify-center bg-[#8B0000] rounded-xl font-Montserrat font-bold text-[20px] leading-[24px] text-white z-10 hover:bg-[#A00000] transition-colors"
-        style="box-shadow: 0px 0px 7px 1px #3e1112"
-      >
-        Sign in
-      </button>
-    </div>
+      <Button to="/" glow class="relative z-10 mt-10 h-14 w-[175px] text-xl font-bold sm:mt-[38px]">
+        {{ t("notFound.home") }}
+      </Button>
+    </main>
 
-    <!-- Footer -->
-    <footer class="w-full bg-black border-t border-[#434343] z-10">
-      <div
-        class="w-full max-w-[1200px] mx-auto px-[80px] py-[96px] flex flex-row justify-between items-center gap-[181px]"
-      >
-        <!-- Frame 103: внутренний контейнер -->
-        <div
-          class="flex flex-row justify-between items-start flex-1 gap-[177px]"
-        >
-          <!-- Frame 100: Лого + описание -->
-          <div class="flex flex-col gap-[24px] w-[383px] shrink-0">
-            <!-- Frame 99: Лого -->
-            <div class="flex flex-row items-center gap-[12px] h-[56px]">
-              <div class="w-[56px] h-[56px] shrink-0"><logo /></div>
-              <span
-                class="font-Montserrat font-semibold text-[24px] leading-[26px] text-white"
-                >REDSOFT</span
-              >
-            </div>
-            <!-- Описание -->
-            <p
-              class="font-Montserrat font-normal text-[20px] leading-[26px] text-[#D9D9D9] w-[383px]"
-            >
-              Advanced automation and management tools for Steam. Professional
-              dashboard, real-time monitoring, and secure stealth algorithms.
-              Take full control of your assets.
-            </p>
-          </div>
-
-          <!-- Frame 98: Навигация -->
-          <div class="flex flex-row items-start gap-[120px] w-[415px] shrink-0">
-            <!-- Frame 96: Product -->
-            <div class="flex flex-col gap-[52px] w-[120px]">
-              <span
-                class="font-Montserrat font-semibold text-[24px] leading-[29px] text-white"
-                >Product</span
-              >
-              <!-- Frame 95 -->
-              <div class="flex flex-col gap-[24px]">
-                <a
-                  href="#"
-                  class="font-Montserrat font-normal text-[20px] leading-[24px] text-[#D9D9D9] hover:text-white transition-colors"
-                  >About us</a
-                >
-                <a
-                  href="#"
-                  class="font-Montserrat font-normal text-[20px] leading-[24px] text-[#D9D9D9] hover:text-white transition-colors"
-                  >Features</a
-                >
-                <a
-                  href="#"
-                  class="font-Montserrat font-normal text-[20px] leading-[24px] text-[#D9D9D9] hover:text-white transition-colors"
-                  >Advantages</a
-                >
-                <a
-                  href="#"
-                  class="font-Montserrat font-normal text-[20px] leading-[24px] text-[#D9D9D9] hover:text-white transition-colors"
-                  >FAQ</a
-                >
-                <a
-                  href="#"
-                  class="font-Montserrat font-normal text-[20px] leading-[24px] text-[#D9D9D9] hover:text-white transition-colors"
-                  >Pricing</a
-                >
-              </div>
-            </div>
-
-            <!-- Frame 97: Legal & Safety -->
-            <div class="flex flex-col gap-[52px] w-[175px]">
-              <span
-                class="font-Montserrat font-semibold text-[24px] leading-[29px] text-white"
-                >Legal & Safety</span
-              >
-              <!-- Frame 95 -->
-              <div class="flex flex-col gap-[24px]">
-                <a
-                  href="#"
-                  class="font-Montserrat font-normal text-[20px] leading-[24px] text-[#D9D9D9] hover:text-white transition-colors"
-                  >Terms of Service</a
-                >
-                <a
-                  href="#"
-                  class="font-Montserrat font-normal text-[20px] leading-[24px] text-[#D9D9D9] hover:text-white transition-colors"
-                  >Privacy Policy</a
-                >
-                <a
-                  href="#"
-                  class="font-Montserrat font-normal text-[20px] leading-[24px] text-[#D9D9D9] hover:text-white transition-colors"
-                  >Cookie Policy</a
-                >
-                <a
-                  href="#"
-                  class="font-Montserrat font-normal text-[20px] leading-[24px] text-[#D9D9D9] hover:text-white transition-colors"
-                  >Refund Policy</a
-                >
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </footer>
+    <Footer />
   </div>
 </template>
 
+<script setup>
+import { useI18n } from "vue-i18n";
+import Navbar from "@/components/Navbar.vue";
+import Footer from "@/components/Footer.vue";
+import Button from "@/components/ui/Button.vue";
+
+const { t } = useI18n();
+</script>
+
 <style scoped>
-/* 10 s per lap, 250 px x 180 px radius, same as the old JS loop. */
+.glow {
+  --d: 560px;
+  --ax: 120px;
+  --ay: 90px;
+  width: var(--d);
+  height: var(--d);
+  margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2);
+}
+@media (min-width: 640px) {
+  .glow {
+    --d: 1014px;
+    --ax: 250px;
+    --ay: 180px;
+  }
+}
+.orbit-y {
+  background: linear-gradient(180deg, #990000 19.38%, #1000c4 138.02%);
+  filter: blur(100px);
+}
+/* 10 s per lap. */
 .orbit-x {
   animation: orbit-x 5s ease-in-out infinite alternate;
   will-change: transform;
@@ -188,18 +75,18 @@ const goHome = () => router.push("/");
 }
 @keyframes orbit-x {
   from {
-    transform: translateX(250px);
+    transform: translateX(var(--ax));
   }
   to {
-    transform: translateX(-250px);
+    transform: translateX(calc(var(--ax) * -1));
   }
 }
 @keyframes orbit-y {
   from {
-    transform: translateY(-180px);
+    transform: translateY(calc(var(--ay) * -1));
   }
   to {
-    transform: translateY(180px);
+    transform: translateY(var(--ay));
   }
 }
 @media (prefers-reduced-motion: reduce) {

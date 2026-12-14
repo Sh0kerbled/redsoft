@@ -1,207 +1,208 @@
 <template>
-  <div
-    class="flex flex-col items-center w-[1200px] h-[785px] px-[80px] py-[96px] gap-[64px] mx-auto"
-  >
-    <div
-      class="flex flex-col items-center w-[1040px] h-[87px] gap-[24px] text-center"
-    >
-      <h2
-        class="w-[1040px] h-[39px] text-white font-bold text-[32px] leading-[39px] font-montserrat"
-      >
-        Brief Overview
-      </h2>
-      <p
-        class="w-[1040px] h-[24px] text-gray-400 font-normal text-[20px] leading-[24px] font-montserrat"
-      >
-        Learn to manage assets and automate tasks in real time.
-      </p>
-    </div>
-
-    <div
-      class="relative w-[872px] h-[442px] bg-black rounded-[20px] border border-gray-400 overflow-hidden"
-    >
-      <video
-        ref="videoRef"
-        class="absolute inset-0 w-full h-full object-cover"
-        :src="videoSrc"
-        preload="metadata"
-        @loadedmetadata="onLoadedMetadata"
-        @timeupdate="onTimeUpdate"
+  <section id="overview" class="font-sans text-white">
+    <Container class="py-16 md:py-24">
+      <SectionTitle
+        :title="t('overview.title')"
+        :subtitle="t('overview.subtitle')"
+        data-aos="fade-up"
+        class="[&>h2]:leading-[normal] [&>p]:mt-3 [&>p]:max-w-[649px] [&>p]:font-normal [&>p]:leading-[normal] [&>p]:text-ink-30 md:[&>p]:mt-6"
       />
 
       <div
-        v-if="!isPlaying"
-        class="absolute inset-0 flex items-center justify-center"
-        @click="togglePlay"
+        ref="playerRef"
+        role="group"
+        :aria-label="t('overview.player')"
+        data-aos="fade-up"
+        data-aos-delay="100"
+        class="relative mx-auto mt-8 aspect-[872/442] w-full max-w-[872px] overflow-hidden rounded-xl border border-ink-40 bg-black md:mt-16 md:rounded-[20px]"
       >
-        <div
-          class="w-[100px] h-[100px] flex items-center justify-center rounded-full border-2 border-white cursor-pointer"
-        >
-          <svg
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <path d="M8 5V19L19 12L8 5Z" fill="white" />
-          </svg>
-        </div>
-      </div>
+        <video
+          ref="videoRef"
+          :src="VIDEO_SRC || undefined"
+          :poster="poster"
+          preload="none"
+          playsinline
+          class="absolute inset-0 size-full cursor-pointer object-cover"
+          @click="togglePlay"
+          @play="playing = true"
+          @pause="playing = false"
+          @ended="playing = false"
+          @loadedmetadata="duration = videoRef.duration || 0"
+          @timeupdate="currentTime = videoRef.currentTime"
+          @volumechange="muted = videoRef.muted"
+          @error="failed = true"
+        />
 
-      <div
-        class="absolute bottom-0 left-0 right-0 px-[8px] py-[8px] flex items-center gap-[16px] bg-black/80 rounded-[8px] mx-[91px] my-[10px]"
-        :class="showControls ? 'opacity-100' : 'opacity-0'"
-        @mouseenter="showControls = true"
-        @mouseleave="showControls = false"
-      >
+        <!-- Big play button over the poster -->
         <button
-          class="w-[48px] h-[40px] flex items-center justify-center"
+          v-if="!playing"
+          type="button"
+          :disabled="unavailable"
+          :aria-label="t('overview.play')"
+          class="absolute left-1/2 top-1/2 flex size-16 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-white transition-transform duration-300 hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:hover:scale-100 md:size-[100px]"
           @click="togglePlay"
         >
-          <svg
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <path
-              :d="isPlaying ? 'M10 16V8L16 12L10 16Z' : 'M8 5V19L19 12L8 5Z'"
-              fill="white"
-            />
-          </svg>
+          <IconPlay class="size-full" />
         </button>
 
-        <div
-          class="w-[594px] h-[8px] bg-gray-600 rounded-[20px] cursor-pointer relative"
-          @click="onProgressClick"
+        <p
+          v-if="unavailable"
+          class="absolute inset-x-0 top-3 m-0 text-center text-xs text-white md:top-5 md:text-sm"
         >
-          <div
-            class="absolute top-0 left-0 h-full bg-white rounded-[20px]"
-            :style="{ width: `${progress}%` }"
-          />
-        </div>
+          <span class="rounded-full bg-black/70 px-3 py-1">{{ t("overview.unavailable") }}</span>
+        </p>
 
-        <div class="flex items-center gap-[20px] ml-auto">
+        <!-- Control bar -->
+        <div class="absolute inset-x-3 bottom-3 flex items-center gap-2 md:inset-x-[31px] md:bottom-[21px]">
           <button
-            class="w-[24px] h-[24px] flex items-center justify-center border border-white rounded-sm"
-            @click="toggleMute"
+            type="button"
+            :disabled="unavailable"
+            :aria-label="playing ? t('overview.pause') : t('overview.play')"
+            :class="barButton"
+            class="rounded-full bg-black px-2 py-1.5 md:px-3 md:py-2"
+            @click="togglePlay"
           >
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                :d="
-                  isMuted
-                    ? 'M11 5L6 9H2V15H6L11 19V5ZM15.54 8.46L19.07 12L15.54 15.54L14.12 14.12L16.17 12L14.12 9.88L15.54 8.46Z'
-                    : 'M11 5L6 9H2V15H6L11 19V5Z'
-                "
-                stroke="white"
-                stroke-width="2"
-              />
-            </svg>
+            <component :is="playing ? IconPause : IconPlay" class="size-6" />
           </button>
 
-          <button
-            class="w-[24px] h-[24px] flex items-center justify-center border border-white rounded-sm"
-          >
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
+          <div class="flex min-w-0 flex-1 items-center gap-3 rounded-[20px] bg-black py-1.5 pl-3 pr-2 md:gap-4 md:py-2 md:pl-4 md:pr-3">
+            <div
+              role="slider"
+              tabindex="0"
+              :aria-label="t('overview.seek')"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              :aria-valuenow="Math.round(progress)"
+              :aria-disabled="unavailable"
+              class="group relative h-2 min-w-0 flex-1 cursor-pointer rounded-[20px] bg-ink-70 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+              @click="seekFromPointer"
+              @keydown.left.prevent="seekBy(-5)"
+              @keydown.right.prevent="seekBy(5)"
             >
-              <path
-                d="M19.43 12.98C19.8 13.5 20 14.1 20 14.72V18.5C20 19.33 19.33 20 18.5 20H15.5C14.9 20 14.3 19.7 13.88 19.2L12 17L10.12 19.2C9.7 19.7 9.1 20 8.5 20H5.5C4.67 20 4 19.33 4 18.5V14.72C4 14.1 4.2 13.5 4.57 12.98L2.5 12.5C1.8 12.37 1.8 11.63 2.5 11.5L4.57 11.02C4.2 10.5 4 9.9 4 9.28V5.5C4 4.67 4.67 4 5.5 4H8.5C9.1 4 9.7 4.3 10.12 4.8L12 7L13.88 4.8C14.3 4.3 14.9 4 15.5 4H18.5C19.33 4 20 4.67 20 5.5V9.28C20 9.9 19.8 10.5 19.43 10.98L21.5 11.5C22.2 11.63 22.2 12.37 21.5 12.5L19.43 12.98Z"
-                stroke="white"
-                stroke-width="2"
-              />
-            </svg>
-          </button>
+              <div class="h-full rounded-[20px] bg-white" :style="{ width: `${progress}%` }" />
+            </div>
 
-          <button
-            class="w-[24px] h-[24px] flex items-center justify-center border border-white rounded-sm"
-          >
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                d="M10 14L14 10M14 14L10 10"
-                stroke="white"
-                stroke-width="2"
-                stroke-linecap="round"
-              />
-            </svg>
-          </button>
+            <div class="flex shrink-0 items-center gap-3 md:gap-5">
+              <button
+                type="button"
+                :disabled="unavailable"
+                :aria-label="muted ? t('overview.unmute') : t('overview.mute')"
+                :class="barButton"
+                @click="toggleMute"
+              >
+                <component :is="muted ? IconVolumeOff : IconVolume" class="size-6" />
+              </button>
+              <button
+                type="button"
+                :disabled="unavailable"
+                :aria-label="t('overview.speed', { rate: RATES[rateIndex] })"
+                :title="`${RATES[rateIndex]}x`"
+                :class="barButton"
+                @click="cycleRate"
+              >
+                <IconSettings class="size-6" />
+              </button>
+              <button
+                type="button"
+                :aria-label="fullscreen ? t('overview.exitFullscreen') : t('overview.fullscreen')"
+                :class="barButton"
+                @click="toggleFullscreen"
+              >
+                <IconExpand class="size-6" />
+              </button>
+            </div>
+          </div>
         </div>
       </div>
-    </div>
-  </div>
+    </Container>
+  </section>
 </template>
 
 <script setup>
-import { ref, computed } from "vue";
+import { ref, computed, onMounted, onBeforeUnmount } from "vue";
+import { useI18n } from "vue-i18n";
+import Container from "@/components/ui/Container.vue";
+import SectionTitle from "@/components/ui/SectionTitle.vue";
+import IconPlay from "@/components/ui/icons/IconPlay.vue";
+import IconPause from "@/components/ui/icons/IconPause.vue";
+import IconVolume from "@/components/ui/icons/IconVolume.vue";
+import IconVolumeOff from "@/components/ui/icons/IconVolumeOff.vue";
+import IconSettings from "@/components/ui/icons/IconSettings.vue";
+import IconExpand from "@/components/ui/icons/IconExpand.vue";
+import poster from "@/assets/images/overview-poster.webp";
 
-const videoSrc = "/path/";
+const { t } = useI18n();
 
+// Video source: set the URL here once it exists (still a placeholder).
+// While empty, or if the file fails to load, the poster stays and the controls are disabled.
+const VIDEO_SRC = "";
+
+const RATES = [1, 1.25, 1.5, 2];
+
+const barButton =
+  "flex size-6 shrink-0 cursor-pointer items-center justify-center text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:opacity-50 box-content";
+
+const playerRef = ref(null);
 const videoRef = ref(null);
-const isPlaying = ref(false);
-const isMuted = ref(false);
+const playing = ref(false);
+const muted = ref(false);
+const failed = ref(false);
 const duration = ref(0);
 const currentTime = ref(0);
-const showControls = ref(false);
+const rateIndex = ref(0);
+const fullscreen = ref(false);
 
-const progress = computed(() => {
-  if (!duration.value) return 0;
-  return (currentTime.value / duration.value) * 100;
-});
+const unavailable = computed(() => !VIDEO_SRC || failed.value);
+const progress = computed(() =>
+  duration.value ? Math.min(100, (currentTime.value / duration.value) * 100) : 0,
+);
 
-const onLoadedMetadata = () => {
-  duration.value = videoRef.value?.duration || 0;
-};
-
-const onTimeUpdate = () => {
-  currentTime.value = videoRef.value?.currentTime || 0;
-};
-
-const onProgressClick = (e) => {
-  const rect = e.currentTarget.getBoundingClientRect();
-  const percent = (e.clientX - rect.left) / rect.width;
-  if (videoRef.value) {
-    videoRef.value.currentTime = percent * duration.value;
-  }
-};
-
-// Управление воспроизведением
-const togglePlay = () => {
-  if (!videoRef.value) return;
-  if (isPlaying.value) {
-    videoRef.value.pause();
+const togglePlay = async () => {
+  const video = videoRef.value;
+  if (!video || unavailable.value) return;
+  if (video.paused) {
+    try {
+      await video.play();
+    } catch {
+      failed.value = true;
+    }
   } else {
-    videoRef.value.play();
+    video.pause();
   }
-  isPlaying.value = !isPlaying.value;
 };
 
 const toggleMute = () => {
-  if (!videoRef.value) return;
-  videoRef.value.muted = !isMuted.value;
-  isMuted.value = !isMuted.value;
+  if (videoRef.value) videoRef.value.muted = !videoRef.value.muted;
 };
-</script>
 
-<style>
-.font-montserrat {
-  font-family: "Montserrat", sans-serif;
-}
-</style>
+const cycleRate = () => {
+  rateIndex.value = (rateIndex.value + 1) % RATES.length;
+  if (videoRef.value) videoRef.value.playbackRate = RATES[rateIndex.value];
+};
+
+const seekFromPointer = (e) => {
+  const video = videoRef.value;
+  if (!video || !duration.value) return;
+  const rect = e.currentTarget.getBoundingClientRect();
+  const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+  video.currentTime = ratio * duration.value;
+};
+
+const seekBy = (seconds) => {
+  const video = videoRef.value;
+  if (!video || !duration.value) return;
+  video.currentTime = Math.min(duration.value, Math.max(0, video.currentTime + seconds));
+};
+
+const toggleFullscreen = () => {
+  if (document.fullscreenElement) document.exitFullscreen?.();
+  else playerRef.value?.requestFullscreen?.();
+};
+
+const onFullscreenChange = () => {
+  fullscreen.value = document.fullscreenElement === playerRef.value;
+};
+
+onMounted(() => document.addEventListener("fullscreenchange", onFullscreenChange));
+onBeforeUnmount(() => document.removeEventListener("fullscreenchange", onFullscreenChange));
+</script>

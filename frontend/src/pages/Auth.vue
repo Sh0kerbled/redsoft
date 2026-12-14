@@ -1,8 +1,8 @@
 <template>
-  <div class="relative w-full w-[1200px] mx-auto min-h-screen">
-    <Navbar />
+  <div class="flex min-h-screen flex-col bg-black font-sans text-white">
+    <Navbar class="sticky top-0 z-50" />
 
-    <main class="relative w-full bg-black rounded-[20px]">
+    <main class="flex flex-1 items-center justify-center px-4 py-10 sm:px-6 sm:py-16">
       <AuthCard />
     </main>
 
@@ -11,7 +11,7 @@
 </template>
 
 <script setup>
-import Navbar from "../components/authComponents/Navbar.vue";
-import AuthCard from "../components/authComponents/AuthCard.vue";
-import Footer from "../components/authComponents/Footer.vue";
+import Navbar from "@/components/Navbar.vue";
+import Footer from "@/components/Footer.vue";
+import AuthCard from "@/components/authComponents/AuthCard.vue";
 </script>

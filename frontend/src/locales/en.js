@@ -1,0 +1,245 @@
+// English copy. One top-level key per page section (nav, hero, footer, about, ...).
+// Gotcha: vue-i18n treats "|" as the plural separator and "{", "}", "@" as syntax,
+// so write a literal pipe as {'|'}.
+export default {
+  nav: {
+    mainMenu: "Main menu",
+    openMenu: "Open menu",
+    closeMenu: "Close menu",
+    language: "Language",
+    about: "About us",
+    features: "Features",
+    faq: "FAQ",
+    pricing: "Pricing",
+    signIn: "Sign in {'|'} Sign up",
+    profile: "Profile",
+    steamAccount: "Steam account",
+    adminPanel: "Admin panel",
+    signOut: "Sign out",
+  },
+  hero: {
+    titleLine1: "YOUR STEAM",
+    titleLine2: "YOUR RULES",
+    text: "REDSOFT is the ultimate tool for those who value their time and want to get the most out of their profile. Automate hour boosting, unlock any achievements, and manage your account collection in a single click.",
+    download: "Download",
+    imageAlt: "REDSOFT dashboard preview",
+  },
+  about: {
+    title: "About Us",
+    automateTitle: "Automate your progress and maximize your benefits!",
+    automateText:
+      "Our product offers powerful functionality for centralized automation of your accounts. Enjoy convenient in-game time (hours) boosting, automatic achievement unlocking, and simulation of real user activity. Thanks to RedSoft, you gain a significant advantage in efficiently utilizing your profile!",
+    whyTitle: "Why Choose Us?",
+    whyText:
+      "The REDSOFT project is developed by a team with years of experience in automating gaming services. We have been operating since 2016, providing reliable and secure solutions. We ensure you won't have to doubt the quality and confidentiality of the software you use!",
+  },
+  features: {
+    title: "Features",
+    carouselLabel: "Application screenshots",
+    prev: "Previous page",
+    next: "Next page",
+    goTo: "Show {title}",
+    imageAlt: "{title} screenshot",
+    main: {
+      title: "Main page",
+      description:
+        "The main page is an interactive dashboard for complete control over gaming processes and accounts. It centralizes the monitoring of launched games, personal user statistics, and the latest system news in a single workspace. Featuring a built-in advice block and a status bar with region and software version data, the dashboard provides instant access to all automation and security tools in real time.",
+    },
+    game: {
+      title: "Game page",
+      description:
+        "The Games page is a high-performance control center designed for the seamless execution and management of automated gaming sessions. It enables users to initialize processes across multiple accounts, monitor real-time farm progress, and manage active game instances with precision. By integrating granular session controls with instant status feedback, the page ensures a streamlined transition from account activation to full-scale automation and performance tracking.",
+    },
+    accounts: {
+      title: "Accounts page",
+      description:
+        "The Accounts page is a robust management hub for the secure organization and synchronization of all linked profiles. It provides a structured environment for adding, authenticating, and categorizing multiple Steam accounts with end-to-end data integrity. With a focus on intuitive navigation and rapid profile switching, this workspace allows users to maintain full control over their account database, ensuring that every identity is verified and ready for seamless integration.",
+    },
+  },
+  advantages: {
+    title: "Advantages",
+    carouselLabel: "Advantages",
+    prev: "Previous advantage",
+    next: "Next advantage",
+    protection: {
+      title: "Protection",
+      text: "We guarantee the security of your data. Using hashing algorithms prevents passwords from being stored in plaintext, protecting your library from unauthorized access",
+    },
+    time: {
+      title: "Time",
+      text: "Forget about manually searching through text files. Our system optimizes database work, allowing you to find the right account among thousands of records in a split second",
+    },
+    price: {
+      title: "Price",
+      text: "We offer a professional solution at an affordable price. The price is fully consistent with the quality of the automation tools and the level of protection you receive",
+    },
+  },
+  faq: {
+    title: "Frequently Asked Questions",
+    subtitle: "Here you can see frequently asked questions about our program.",
+    items: {
+      what: {
+        q: "What is RedSoft?",
+        a: "RedSoft is a professional Steam account management system designed for safe automation and farming. It provides a centralized dashboard to control multiple accounts and game sessions simultaneously.",
+      },
+      accounts: {
+        q: "How many accounts can I manage?",
+        a: "The software is optimized to handle 10+ accounts simultaneously. The actual limit depends only on your hardware and your subscription plan.",
+      },
+      open: {
+        q: "Does the software need to stay open?",
+        a: "Yes, RedSoft must remain active in the background to maintain connection with Steam and continue the automation processes.",
+      },
+      ban: {
+        q: "Is there a risk of a Steam ban?",
+        a: "We use advanced simulation algorithms that mimic real human behavior. While no third-party tool is 100% risk-free, RedSoft is designed to stay within safe operation limits.",
+      },
+      credentials: {
+        q: "Where are my login credentials stored?",
+        a: "All sensitive data is stored locally on your machine in an encrypted format. We do not have access to your passwords or Steam Guard files.",
+      },
+      guard: {
+        q: "Does it support Steam Guard?",
+        a: "Yes, RedSoft fully supports Steam Guard, including mobile authenticators (SDA) for seamless and automated login.",
+      },
+      pro: {
+        q: "What are the benefits of the Pro plan?",
+        a: 'The Pro plan unlocks unlimited accounts, priority proxy support, advanced "Ghost Mode" features, and 24/7 technical assistance.',
+      },
+      games: {
+        q: "Can I run multiple games at once?",
+        a: "Absolutely. You can configure different games for each account or run the same game across your entire farm simultaneously.",
+      },
+      advice: {
+        q: 'How does the "Advice" system work?',
+        a: "Our AI-driven engine analyzes your current farming progress and market trends to suggest the most profitable games and optimal timing for your sessions.",
+      },
+    },
+  },
+  overview: {
+    title: "Brief Overview",
+    subtitle: "Learn to manage assets and automate tasks in real time.",
+    player: "Overview video player",
+    play: "Play",
+    pause: "Pause",
+    mute: "Mute",
+    unmute: "Unmute",
+    seek: "Seek",
+    speed: "Playback speed (now {rate}x)",
+    fullscreen: "Enter fullscreen",
+    exitFullscreen: "Exit fullscreen",
+    unavailable: "The video is coming soon.",
+  },
+  pricing: {
+    title: "Pricing",
+    subtitle:
+      "Choose the perfect plan to automate your Steam routine and start boosting your accounts today.",
+    paymentsUnavailable: "Online payments are temporarily unavailable.",
+    free: "Free",
+    perMonth: "${price} / mo",
+    currentPlan: "Current Plan",
+    unavailable: "Unavailable",
+    loading: "Loading...",
+    activate: "Activate",
+    error: "Something went wrong. Please try again.",
+    plans: {
+      basic: {
+        name: "Basic",
+        features: ["2 Steam account", "Single session", "Basic monitoring"],
+      },
+      pro: {
+        name: "Pro",
+        features: [
+          "5 Steam Accounts",
+          "3 Simultaneous Sessions",
+          "Priority Boosting",
+          "Full Analytics",
+          "Interactive Advice",
+          "Early Updates",
+        ],
+      },
+      ultimate: {
+        name: "Ultimate",
+        features: [
+          "10 Steam Accounts",
+          "Unlimited Sessions",
+          "High-Load Optimization",
+          "Live System Diagnostics",
+          "Anti-Cheat Stealth Mode",
+          "Bulk Management",
+          "Priority Support",
+        ],
+      },
+    },
+  },
+  footer: {
+    description:
+      "Advanced automation and management tools for Steam. Professional dashboard, real-time monitoring, and secure stealth algorithms. Take full control of your assets.",
+    product: "Product",
+    productLinks: {
+      about: "About us",
+      features: "Features",
+      advantages: "Advantages",
+      faq: "FAQ",
+      pricing: "Pricing",
+    },
+    legal: "Legal & Safety",
+    legalLinks: {
+      terms: "Terms of Service",
+      privacy: "Privacy Policy",
+      cookies: "Cookie Policy",
+      refund: "Refund Policy",
+    },
+  },
+  auth: {
+    signInTitle: "Sign In",
+    signInSubtitle: "Use your E-mail and Password",
+    signInSubmit: "Sign in",
+    signInLoading: "Signing in...",
+    signUpTitle: "Create Account",
+    signUpSubtitle: "Use your E-mail for registration",
+    signUpSubmit: "Sign Up",
+    signUpLoading: "Creating...",
+    forgot: "Forgot your password?",
+    helloTitle: "Hello, Friend!",
+    helloText:
+      "Create an account to unlock all features and start managing your Steam assets today",
+    helloButton: "Sign up",
+    welcomeTitle: "Welcome Back!",
+    welcomeText: "Enter your personal details to use all of site features",
+    welcomeButton: "Sign In",
+    noAccount: "Don't have an account?",
+    haveAccount: "Already have an account?",
+    name: "Name",
+    email: "E-mail",
+    password: "Password",
+    showPassword: "Show password",
+    hidePassword: "Hide password",
+    strength: "Password strength",
+    strengthWeak: "Weak",
+    strengthFair: "Fair",
+    strengthGood: "Good",
+    strengthStrong: "Strong",
+    errEmail: "Enter a valid email address",
+    errPasswordRequired: "Password is required",
+    errName: "Name is required",
+    errPasswordShort: "Password must be at least 8 characters",
+    errLogin: "Invalid email or password",
+    errRegister: "Registration failed. Try again.",
+    okLogin: "Welcome back! Redirecting...",
+    okRegister: "Account created! Please sign in.",
+  },
+  notFound: {
+    title: "We can't find that page",
+    text: "The page has been deleted or never existed. Try to start the search again.",
+    home: "Back to home",
+  },
+  payment: {
+    successTitle: "Payment Successful!",
+    successText: "Your subscription has been activated. Enjoy your plan!",
+    successButton: "Go Home",
+    cancelTitle: "Payment Cancelled",
+    cancelText: "Your payment was cancelled. You can try again anytime.",
+    cancelButton: "Back to Pricing",
+  },
+};

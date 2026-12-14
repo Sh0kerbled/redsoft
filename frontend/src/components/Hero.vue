@@ -1,76 +1,73 @@
 <template>
-  <div class="w-full min-h-screen bg-black flex justify-center font-Montserrat">
-    <div class="relative w-[1200px] h-[1072px] shrink-0">
+  <section class="relative font-sans text-white">
+    <!-- Decorative glows (Figma "Ellipse 151/152"), positioned on a 402px (mobile) / 1200px (desktop) frame -->
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-y-0 left-1/2 -z-10 w-[402px] -translate-x-1/2 md:w-[1200px]"
+    >
       <div
-        class="absolute w-[843px] h-[877px] right-[179px] bottom-0 bg-[linear-gradient(180deg,#4C001C_0%,#0B004C_22.12%,#1B00B2_100%)] blur-[600px] pointer-events-none z-0"
+        class="absolute bottom-0 right-[26px] h-[367px] w-[352px] rounded-full bg-[linear-gradient(180deg,#4C001C_0%,#0B004C_22.12%,#1B00B2_100%)] blur-[140px] md:right-[179px] md:h-[877px] md:w-[843px] md:blur-[600px]"
       ></div>
-
       <div
-        class="absolute w-[500px] h-[387px] left-[calc(50%-250px)] top-[329px] bg-[linear-gradient(180deg,#FF001C_0%,#3B2E86_70.67%,#0E0B20_100%)] blur-[125px] pointer-events-none z-0"
+        class="absolute left-[95px] top-[367px] h-[163px] w-[210px] rounded-full bg-[linear-gradient(180deg,#FF001C_0%,#3B2E86_70.67%,#0E0B20_100%)] blur-[40px] md:left-[350px] md:top-[329px] md:h-[387px] md:w-[500px] md:blur-[125px]"
       ></div>
+    </div>
 
-      <div class="absolute top-[416px] left-0 w-[1200px] h-[656px] z-10">
-        <div class="animate-fade-up animate-once animate-duration-[800ms]">
-          <div
-            class="absolute w-[1112px] h-[598px] left-[calc(50%-556px)] top-[4px] bg-black border border-[#1F1E1E] shadow-[32px_0px_120px_rgba(121,91,255,0.25),0px_-32px_120px_rgba(121,91,255,0.25)] rounded-[36px]"
-          ></div>
-
-          <Main
-            class="absolute w-[1080px] h-[608px] left-[calc(50%-540px)] top-[20px] bg-cover bg-no-repeat bg-center"
-          ></Main>
-        </div>
-        <div
-          class="absolute h-[541px] w-[100vw] left-1/2 -translate-x-1/2 bottom-0 bg-[linear-gradient(180deg,rgba(0,0,0,0)_3.8%,#050208_73.71%,#000000_86.04%)] pointer-events-none z-20"
-        ></div>
-      </div>
-
+    <div class="relative z-10 mx-auto flex w-full max-w-site flex-col items-center">
       <div
-        class="absolute top-0 left-0 w-[1200px] h-[384px] flex flex-col items-center pointer-events-none z-20 animate-fade-down animate-once animate-duration-[800ms]"
+        class="flex w-full flex-col items-center px-6 pt-[100px] text-center md:pt-[52px]"
       >
         <div
-          class="relative flex flex-col items-center pt-[52px] gap-[20px] w-[1200px] h-[296px] pointer-events-auto"
+          class="flex w-full flex-col items-center gap-3 md:gap-5 animate-fade-down animate-once animate-duration-[800ms]"
         >
-          <div class="flex flex-col items-center w-[1200px] h-[128px]">
-            <h1
-              class="w-[1200px] h-[63px] font-bold text-[52px] leading-[63px] text-center text-white m-0 uppercase"
-            >
-              YOUR STEAM
-            </h1>
-            <h2
-              class="w-[1200px] h-[63px] font-bold text-[52px] leading-[63px] text-center bg-[radial-gradient(28.21%_121.43%_at_50%_-11.9%,#FFFFFF_0%,#7462C7_46.62%,#8A086A_100%)] bg-clip-text text-transparent m-0 uppercase"
-            >
-              YOUR RULES
-            </h2>
-          </div>
-
+          <h1
+            class="m-0 w-full text-[40px] font-bold leading-[normal] md:text-[52px]"
+          >
+            <span class="block">{{ t("hero.titleLine1") }}</span>
+            <span class="block text-gradient-brand">{{ t("hero.titleLine2") }}</span>
+          </h1>
           <p
-            class="w-[675px] h-[96px] font-medium text-[20px] leading-[24px] text-center text-white m-0"
+            class="m-0 max-w-[354px] text-base font-medium leading-6 md:max-w-[675px] md:text-xl"
           >
-            REDSOFT is the ultimate tool for those who value their time and want
-            to get the most out of their profile. Automate hour boosting, unlock
-            any achievements, and manage your account collection in a single
-            click.
+            {{ t("hero.text") }}
           </p>
+        </div>
 
-          <div
-            class="flex flex-col items-start p-[4px] gap-[10px] w-[196px] h-[64px] rounded-[16px]"
+        <div class="mt-6 md:p-1">
+          <Button
+            glow
+            class="px-6 py-3 text-xs font-bold md:px-10 md:py-4 md:text-xl"
           >
-            <button
-              class="relative flex flex-row items-center justify-center px-[40px] py-[16px] w-[188px] h-[56px] bg-[#8B0000] shadow-[0px_0px_7px_1px_#3E1112] rounded-[12px] hover:bg-[#a00000] transition-colors cursor-pointer z-50"
-            >
-              <span
-                class="font-bold text-[20px] leading-[24px] text-center text-white"
-              >
-                Download
-              </span>
-            </button>
-          </div>
+            {{ t("hero.download") }}
+          </Button>
+        </div>
+      </div>
+
+      <!-- Dashboard preview. Padded 160px beyond the frame so its glow shadow isn't cut by the fade mask -->
+      <div
+        class="pointer-events-none -mt-[143px] mb-[52px] w-[calc(100%+320px)] max-w-none px-[176px] pt-[160px] [mask-image:linear-gradient(#000,#000),linear-gradient(180deg,#000_3%,transparent_92%)] [mask-position:0_0,0_100%] [mask-repeat:no-repeat] [mask-size:100%_160px,100%_calc(100%-160px)] md:-mt-[124px] md:mb-[54px] md:[mask-image:linear-gradient(#000,#000),linear-gradient(180deg,#000_18%,transparent_86%)]"
+      >
+        <div
+          class="relative mx-auto aspect-[370/216] w-full max-w-[1112px] rounded-[12px] border-[0.33px] border-ink-90 bg-black shadow-hero-frame-sm animate-fade-up animate-once animate-duration-[800ms] md:aspect-[1112/598] md:rounded-frame md:border md:shadow-hero-frame"
+        >
+          <img
+            :src="heroDashboard"
+            :alt="t('hero.imageAlt')"
+            width="1920"
+            height="1080"
+            fetchpriority="high"
+            class="absolute left-[2.2%] top-[3.7%] aspect-[1080/608] w-[95.6%] object-cover md:left-[1.44%] md:top-[2.7%] md:w-[97.1%]"
+          />
         </div>
       </div>
     </div>
-  </div>
+  </section>
 </template>
 
 <script setup>
-import Main from "../assets/Main.vue";
+import { useI18n } from "vue-i18n";
+import Button from "@/components/ui/Button.vue";
+import heroDashboard from "@/assets/images/hero-dashboard.webp";
+
+const { t } = useI18n();
 </script>

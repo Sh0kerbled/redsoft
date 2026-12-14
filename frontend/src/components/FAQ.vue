@@ -1,172 +1,103 @@
-<script setup>
-import { ref, onMounted } from "vue";
-import { Plus, Minus } from "lucide-vue-next";
-import AOS from "aos";
-
-const faqs = [
-  {
-    id: 1,
-    question: "What is RedSoft?",
-    answer:
-      "RedSoft is a professional Steam account management system designed for safe automation and farming. It provides a centralized dashboard to control multiple accounts and game sessions simultaneously.",
-  },
-  {
-    id: 2,
-    question: "How many accounts can I manage?",
-    answer:
-      "The software is optimized to handle 10+ accounts simultaneously. The actual limit depends only on your hardware and your subscription plan.",
-  },
-  {
-    id: 3,
-    question: "Does the software need to stay open?",
-    answer:
-      "Yes, RedSoft must remain active in the background to maintain connection with Steam and continue the automation processes.",
-  },
-  {
-    id: 4,
-    question: "Is there a risk of a Steam ban?",
-    answer:
-      "We use advanced simulation algorithms that mimic real human behavior. While no third-party tool is 100% risk-free, RedSoft is designed to stay within safe operation limits.",
-  },
-  {
-    id: 5,
-    question: "Where are my login credentials stored?",
-    answer:
-      "All sensitive data is stored locally on your machine in an encrypted format. We do not have access to your passwords or Steam Guard files.",
-  },
-  {
-    id: 6,
-    question: "Does it support Steam Guard?",
-    answer:
-      "Yes, RedSoft fully supports Steam Guard, including mobile authenticators (SDA) for seamless and automated login.",
-  },
-  {
-    id: 7,
-    question: "What are the benefits of the Pro plan?",
-    answer:
-      'The Pro plan unlocks unlimited accounts, priority proxy support, advanced "Ghost Mode" features, and 24/7 technical assistance.',
-  },
-  {
-    id: 8,
-    question: "Can I run multiple games at once?",
-    answer:
-      "Absolutely. You can configure different games for each account or run the same game across your entire farm simultaneously.",
-  },
-  {
-    id: 9,
-    question: 'How does the "Advice" system work?',
-    answer:
-      "Our AI-driven engine analyzes your current farming progress and market trends to suggest the most profitable games and optimal timing for your sessions.",
-  },
-];
-
-const activeId = ref(null);
-
-const toggleFaq = (id) => {
-  activeId.value = activeId.value === id ? null : id;
-};
-
-onMounted(() => {
-  AOS.refresh();
-});
-</script>
-
 <template>
-  <section id="faq" class="flex flex-col items-center py-24 w-full my-20">
-    <div class="relative w-full max-w-[1200px] flex flex-col items-center">
-      <div
-        class="absolute w-[452px] h-[452px] -left-[240px] -top-[52px] bg-[linear-gradient(180deg,#1100CC_0%,#A50003_100%)] rounded-full blur-[210px] pointer-events-none z-0 mix-blend-screen"
+  <section id="faq" class="relative font-sans text-white">
+    <!-- Decorative glows (Figma "Ellipse 159/160"); blur is baked into the SVGs -->
+    <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10">
+      <img
+        :src="glowLeft"
+        alt=""
+        class="absolute left-0 top-[180px] size-[1292px] max-w-none -translate-x-1/2 -translate-y-1/2 mix-blend-screen wide:left-[calc(50%-614px)] wide:top-[174px]"
       />
-      <div
-        class="absolute w-[400px] h-[400px] left-[920px] top-[699px] bg-[linear-gradient(180deg,#A71613_0%,#2600FF_100%)] rounded-full blur-[210px] pointer-events-none z-0 mix-blend-screen"
+      <img
+        :src="glowRight"
+        alt=""
+        class="absolute bottom-[184px] right-0 size-[1240px] max-w-none translate-x-1/2 translate-y-1/2 mix-blend-screen wide:left-[calc(50%+520px)] wide:right-auto wide:-translate-x-1/2"
       />
-
-      <!-- Заголовок -->
-      <div
-        data-aos="fade-down"
-        data-aos-duration="800"
-        class="flex flex-col items-center gap-4 mb-16 z-10 w-full"
-      >
-        <h2
-          class="text-white text-[32px] font-bold font-Montserrat leading-[39px] text-center"
-        >
-          Frequently Asked Questions
-        </h2>
-        <p
-          class="text-[#D9D9D9] text-[20px] font-normal font-Montserrat leading-[24px] text-center"
-        >
-          Here you can see frequently asked questions about our program.
-        </p>
-      </div>
-
-      <!-- FAQ список -->
-      <div class="w-full max-w-[960px] flex flex-col gap-4 z-10 px-5 relative">
-        <div
-          v-for="(faq, index) in faqs"
-          :key="faq.id"
-          data-aos="fade-up"
-          data-aos-duration="600"
-          :data-aos-delay="index * 60"
-          class="flex flex-col w-full"
-        >
-          <button
-            @click="toggleFaq(faq.id)"
-            class="flex flex-row justify-between items-center p-6 w-full text-left transition-all duration-300 border-2 border-[#434343] hover:border-white/50 group"
-            :class="
-              activeId === faq.id
-                ? 'rounded-t-[20px] rounded-b-none'
-                : 'rounded-[20px]'
-            "
-          >
-            <span
-              class="text-white text-[20px] font-normal font-Montserrat leading-[24px]"
-            >
-              {{ faq.question }}
-            </span>
-            <div class="flex-shrink-0 ml-4">
-              <Minus v-if="activeId === faq.id" class="w-6 h-6 text-white" />
-              <Plus
-                v-else
-                class="w-6 h-6 text-white group-hover:scale-110 transition-transform"
-              />
-            </div>
-          </button>
-
-          <transition name="accordion">
-            <div
-              v-show="activeId === faq.id"
-              class="w-full px-6 py-6 border-b-2 border-x-2 border-[#434343] rounded-b-[20px] bg-transparent"
-            >
-              <p
-                class="text-white text-[20px] font-normal font-Montserrat leading-[24px]"
-              >
-                {{ faq.answer }}
-              </p>
-            </div>
-          </transition>
-        </div>
-      </div>
     </div>
+
+    <Container class="relative z-10 py-16 md:py-24">
+      <SectionTitle
+        :title="t('faq.title')"
+        :subtitle="t('faq.subtitle')"
+        data-aos="fade-up"
+        class="[&>h2]:leading-[normal] [&>p]:mt-3 [&>p]:max-w-[649px] [&>p]:font-normal [&>p]:leading-[normal] [&>p]:text-ink-30 md:[&>p]:mt-4"
+      />
+
+      <ul class="m-0 mx-auto mt-8 flex max-w-[960px] list-none flex-col gap-2 p-0 md:mt-16">
+        <li
+          v-for="(id, index) in ids"
+          :key="id"
+          data-aos="fade-up"
+          :data-aos-delay="Math.min(index, 4) * 50"
+        >
+          <!-- Inner box carries the dynamic classes: Vue would wipe the AOS classes on a <li> that has :class -->
+          <div
+            class="rounded-[20px] border-2 transition-colors duration-300"
+            :class="openId === id ? 'border-ink-50' : 'border-ink-80 hover:border-ink-60'"
+          >
+            <h3 class="m-0">
+              <button
+                :id="`faq-q-${id}`"
+                type="button"
+                class="flex w-full cursor-pointer items-center justify-between gap-4 rounded-[18px] p-4 text-left text-base font-normal leading-[normal] text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:p-6 md:text-xl"
+                :aria-expanded="openId === id"
+                :aria-controls="`faq-a-${id}`"
+                @click="toggle(id)"
+              >
+                <span>{{ t(`faq.items.${id}.q`) }}</span>
+                <IconPlus
+                  class="size-6 shrink-0 transition-transform duration-300"
+                  :class="openId === id && 'rotate-45'"
+                />
+              </button>
+            </h3>
+            <div
+              :id="`faq-a-${id}`"
+              role="region"
+              :aria-labelledby="`faq-q-${id}`"
+              :inert="openId !== id"
+              class="grid transition-[grid-template-rows] duration-300 ease-in-out motion-reduce:transition-none"
+              :class="openId === id ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'"
+            >
+              <div class="overflow-hidden">
+                <p class="m-0 px-4 pb-4 text-base leading-6 text-ink-30 md:px-6 md:pb-6 md:text-xl">
+                  {{ t(`faq.items.${id}.a`) }}
+                </p>
+              </div>
+            </div>
+          </div>
+        </li>
+      </ul>
+    </Container>
   </section>
 </template>
 
-<style scoped>
-.accordion-enter-active,
-.accordion-leave-active {
-  transition: all 0.3s ease-in-out;
-  overflow: hidden;
-}
-.accordion-enter-from,
-.accordion-leave-to {
-  opacity: 0;
-  max-height: 0;
-  padding-top: 0;
-  padding-bottom: 0;
-  border-bottom-width: 0;
-}
-.accordion-enter-to,
-.accordion-leave-from {
-  opacity: 1;
-  max-height: 300px;
-}
-</style>
+<script setup>
+import { ref } from "vue";
+import { useI18n } from "vue-i18n";
+import Container from "@/components/ui/Container.vue";
+import SectionTitle from "@/components/ui/SectionTitle.vue";
+import IconPlus from "@/components/ui/icons/IconPlus.vue";
+import glowLeft from "@/assets/images/faq-glow-left.svg";
+import glowRight from "@/assets/images/faq-glow-right.svg";
+
+const { t } = useI18n();
+
+// Keys of faq.items.* in the locale files, in display order.
+const ids = [
+  "what",
+  "accounts",
+  "open",
+  "ban",
+  "credentials",
+  "guard",
+  "pro",
+  "games",
+  "advice",
+];
+
+// One answer open at a time; clicking the open one closes it.
+const openId = ref(null);
+const toggle = (id) => {
+  openId.value = openId.value === id ? null : id;
+};
+</script>
