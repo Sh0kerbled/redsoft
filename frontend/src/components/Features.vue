@@ -43,7 +43,7 @@
             >
               <img
                 :src="slide.image"
-                :alt="t('features.imageAlt', { title: t(`features.${slide.id}.title`) })"
+                :alt="t('features.imageAlt', { title: slide.title })"
                 width="1920"
                 height="1080"
                 loading="lazy"
@@ -65,7 +65,7 @@
           </div>
 
           <!-- Arrows (and scroll indicator on mobile); md:contents lets the buttons sit over the slides -->
-          <div class="mt-6 flex items-center justify-center gap-6 md:contents">
+          <div v-if="slides.length > 1" class="mt-6 flex items-center justify-center gap-6 md:contents">
             <CarouselButton
               direction="prev"
               :label="t('features.prev')"
@@ -77,7 +77,7 @@
               <li v-for="(slide, index) in slides" :key="slide.id">
                 <button
                   type="button"
-                  :aria-label="t('features.goTo', { title: t(`features.${slide.id}.title`) })"
+                  :aria-label="t('features.goTo', { title: slide.title })"
                   :aria-current="index === current ? 'true' : undefined"
                   class="flex cursor-pointer items-center py-3"
                   @click="current = index"
@@ -110,10 +110,10 @@
               :aria-hidden="index !== current ? 'true' : undefined"
             >
               <h3 class="m-0 text-2xl font-semibold md:text-[32px] md:leading-[39px]">
-                {{ t(`features.${slide.id}.title`) }}
+                {{ slide.title }}
               </h3>
               <p class="m-0 text-base leading-6 text-ink-10 md:text-justify md:text-xl">
-                {{ t(`features.${slide.id}.description`) }}
+                {{ slide.description }}
               </p>
             </div>
           </div>
@@ -124,31 +124,55 @@
 </template>
 
 <script setup>
-import { ref } from "vue";
+import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import Container from "@/components/ui/Container.vue";
 import CarouselButton from "@/components/ui/CarouselButton.vue";
-import mainImage from "@/assets/images/feature-main.webp";
-import gameImage from "@/assets/images/feature-game.webp";
-import accountsImage from "@/assets/images/feature-accounts.webp";
+import { DEFAULT_SLIDES, mediaUrl, pickText, useSiteContent } from "@/siteContent";
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
+const { loaded, slides: remoteSlides } = useSiteContent();
 
-const slides = [
-  { id: "main", image: mainImage },
-  { id: "game", image: gameImage },
-  { id: "accounts", image: accountsImage },
-];
+// Slides added in the admin panel win; with none, the bundled three (copy from
+// the i18n files) are shown. Nothing renders until the content has loaded, so a
+// bundled slide never flashes before the real ones replace it.
+const slides = computed(() => {
+  if (!loaded.value) return [];
+  if (remoteSlides.value.length) {
+    return remoteSlides.value.map((s) => ({
+      id: `remote-${s.id}`,
+      image: mediaUrl(s.image),
+      title: pickText(s.title, locale.value),
+      description: pickText(s.description, locale.value),
+    }));
+  }
+  return DEFAULT_SLIDES.map((s) => ({
+    id: s.id,
+    image: s.image,
+    title: t(`features.${s.id}.title`),
+    description: t(`features.${s.id}.description`),
+  }));
+});
 
 const current = ref(0);
+// The slide list can shrink (content loaded, edited in the admin panel).
+watch(slides, (list) => {
+  if (current.value >= list.length) current.value = 0;
+});
 
 // The carousel loops: the neighbours shown behind the active slide wrap around too.
-const next = () => (current.value = (current.value + 1) % slides.length);
-const prev = () => (current.value = (current.value - 1 + slides.length) % slides.length);
+const next = () => {
+  if (slides.value.length > 1) current.value = (current.value + 1) % slides.value.length;
+};
+const prev = () => {
+  if (slides.value.length > 1)
+    current.value = (current.value - 1 + slides.value.length) % slides.value.length;
+};
 
 // 0 = active, 1 = right neighbour, 2 = left neighbour. On mobile the neighbours wait off-screen.
+// With two slides the only neighbour sits on the right; with one there is none.
 const slideClass = (index) => {
-  const offset = (index - current.value + slides.length) % slides.length;
+  const offset = (index - current.value + slides.value.length) % slides.value.length;
   if (offset === 0)
     return "left-1/2 z-10 w-full opacity-100 shadow-hero-frame-sm md:w-[61.33%] md:shadow-hero-frame";
   if (offset === 1)

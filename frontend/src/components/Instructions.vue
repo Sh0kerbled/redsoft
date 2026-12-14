@@ -19,7 +19,7 @@
         <video
           ref="videoRef"
           :src="VIDEO_SRC || undefined"
-          :poster="poster"
+          :poster="imageSrc('overview_poster')"
           preload="none"
           playsinline
           class="absolute inset-0 size-full cursor-pointer object-cover"
@@ -129,9 +129,10 @@ import IconVolume from "@/components/ui/icons/IconVolume.vue";
 import IconVolumeOff from "@/components/ui/icons/IconVolumeOff.vue";
 import IconSettings from "@/components/ui/icons/IconSettings.vue";
 import IconExpand from "@/components/ui/icons/IconExpand.vue";
-import poster from "@/assets/images/overview-poster.webp";
+import { useSiteContent } from "@/siteContent";
 
 const { t } = useI18n();
+const { imageSrc } = useSiteContent();
 
 // Video source: set the URL here once it exists (still a placeholder).
 // While empty, or if the file fails to load, the poster stays and the controls are disabled.

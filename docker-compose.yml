@@ -4,6 +4,7 @@ services:
     build: ./backend
     volumes:
       - ./backend:/app
+      - media:/media
     ports:
       - "8000:8000"
     environment:
@@ -23,6 +24,11 @@ services:
       DJANGO_SECURE_SSL_REDIRECT: ${DJANGO_SECURE_SSL_REDIRECT:-true}
       DJANGO_HSTS_SECONDS: ${DJANGO_HSTS_SECONDS:-31536000}
       DB_CONN_MAX_AGE: ${DB_CONN_MAX_AGE:-60}
+      # Uploaded site images live on the named volume below, so they survive rebuilds.
+      MEDIA_ROOT: /media
+      MEDIA_URL: ${MEDIA_URL:-/media/}
+      CONTENT_IMAGE_MAX_MB: ${CONTENT_IMAGE_MAX_MB:-5}
+      CONTENT_IMAGE_MAX_DIMENSION: ${CONTENT_IMAGE_MAX_DIMENSION:-4096}
       # PayPal stays off until all four values below are set.
       PAYPAL_ENABLED: ${PAYPAL_ENABLED:-true}
       PAYPAL_MODE: ${PAYPAL_MODE:-sandbox}
@@ -68,3 +74,6 @@ services:
       retries: 10
       start_period: 10s
     restart: unless-stopped
+
+volumes:
+  media:

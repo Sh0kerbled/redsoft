@@ -51,7 +51,7 @@
           class="relative mx-auto aspect-[370/216] w-full max-w-[1112px] rounded-[12px] border-[0.33px] border-ink-90 bg-black shadow-hero-frame-sm animate-fade-up animate-once animate-duration-[800ms] md:aspect-[1112/598] md:rounded-frame md:border md:shadow-hero-frame"
         >
           <img
-            :src="heroDashboard"
+            :src="imageSrc('hero')"
             :alt="t('hero.imageAlt')"
             width="1920"
             height="1080"
@@ -67,7 +67,8 @@
 <script setup>
 import { useI18n } from "vue-i18n";
 import Button from "@/components/ui/Button.vue";
-import heroDashboard from "@/assets/images/hero-dashboard.webp";
+import { useSiteContent } from "@/siteContent";
 
 const { t } = useI18n();
+const { imageSrc } = useSiteContent();
 </script>

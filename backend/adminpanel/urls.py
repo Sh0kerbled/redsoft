@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import views
+from . import content_views, views
 
 # export/ and bulk/ come before the <int:pk>/ routes.
 urlpatterns = [
@@ -17,4 +17,9 @@ urlpatterns = [
     path("subscriptions/export/", views.SubscriptionExportView.as_view()),
     path("subscriptions/<int:pk>/", views.SubscriptionDetailView.as_view()),
     path("audit-log/", views.AuditLogListView.as_view()),
+    path("content/images/", content_views.ImageListView.as_view()),
+    path("content/images/<str:slot>/", content_views.ImageSlotView.as_view()),
+    path("content/slides/", content_views.SlideListCreateView.as_view()),
+    path("content/slides/reorder/", content_views.SlideReorderView.as_view()),
+    path("content/slides/<int:pk>/", content_views.SlideDetailView.as_view()),
 ]

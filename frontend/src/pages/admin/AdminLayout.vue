@@ -128,6 +128,7 @@ import {
   Server,
   Users,
   CreditCard,
+  Images,
   X,
 } from "lucide-vue-next";
 import api from "@/api/client";
@@ -143,6 +144,7 @@ const nav = [
   { to: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
   { to: "/admin/users", label: "Users", icon: Users },
   { to: "/admin/subscriptions", label: "Subscriptions", icon: CreditCard },
+  { to: "/admin/content", label: "Site content", icon: Images },
   { to: "/admin/audit-log", label: "Audit log", icon: ScrollText },
   { to: "/admin/system", label: "System", icon: Server },
 ];

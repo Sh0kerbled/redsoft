@@ -70,6 +70,7 @@ INSTALLED_APPS = [
     "accounts",
     "api",
     "adminpanel",
+    "content",
 ]
 
 MIDDLEWARE = [
@@ -169,6 +170,20 @@ USE_TZ = True
 
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
+
+# --- Uploaded media (site images managed from the admin panel) ----------------
+# Django serves MEDIA_URL only while DEBUG is on; in production the reverse
+# proxy must serve MEDIA_ROOT (see CLAUDE.md). Every upload is re-encoded to
+# WebP under a random name, so nothing user-controlled reaches the disk.
+MEDIA_URL = os.environ.get("MEDIA_URL", "/media/")
+MEDIA_ROOT = os.environ.get("MEDIA_ROOT") or str(BASE_DIR / "media")
+CONTENT_IMAGE_MAX_BYTES = int(float(os.environ.get("CONTENT_IMAGE_MAX_MB", "5")) * 1024 * 1024)
+CONTENT_IMAGE_MAX_DIMENSION = int(os.environ.get("CONTENT_IMAGE_MAX_DIMENSION", "4096"))
+# Uploads above this size are spooled to a temp file instead of held in memory.
+FILE_UPLOAD_MAX_MEMORY_SIZE = 2 * 1024 * 1024
+# Limit for the NON-file part of a request body (Django does not count uploaded
+# files here); the image size limit above is enforced by content.images.
+DATA_UPLOAD_MAX_MEMORY_SIZE = 1024 * 1024
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 

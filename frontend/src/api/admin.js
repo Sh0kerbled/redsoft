@@ -57,6 +57,22 @@ async function download(url, params, fallbackName) {
   setTimeout(() => URL.revokeObjectURL(href), 1000);
 }
 
+/**
+ * Multipart request (file uploads). Plain objects become form fields: booleans
+ * as "true"/"false", null/undefined skipped, File/Blob as files. Don't set a
+ * Content-Type: the browser adds the multipart boundary.
+ */
+function upload(method, url, fields) {
+  const form = new FormData();
+  for (const [key, value] of Object.entries(fields)) {
+    if (value == null) continue;
+    form.append(key, typeof value === "boolean" ? String(value) : value);
+  }
+  return api
+    .request({ method, url: `${BASE}${url}`, data: form, timeout: 60000 })
+    .then((r) => r.data);
+}
+
 const BULK_ACTIONS = ["activate", "deactivate", "delete"];
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -104,6 +120,27 @@ export const adminApi = {
 
   auditLog: {
     list: (params) => get("/audit-log/", params),
+  },
+
+  content: {
+    // { max_bytes, max_dimension, images: [{ slot, label, url, is_default, updated_at }] }
+    images: () => get("/content/images/"),
+    setImage: (slot, file) => upload("put", `/content/images/${slot}/`, { image: file }),
+    // Back to the bundled default.
+    resetImage: (slot) => del(`/content/images/${slot}/`),
+
+    slides: {
+      list: () => get("/content/slides/"),
+      // `fields`: image (File), title_en/ru/zh, description_en/ru/zh, is_active.
+      // Always send is_active: multipart treats a missing flag as false.
+      create: (fields) => upload("post", "/content/slides/", fields),
+      update: (id, fields) => upload("patch", `/content/slides/${id}/`, fields),
+      setActive: (id, isActive) =>
+        patch(`/content/slides/${id}/`, { is_active: isActive }),
+      remove: (id) => del(`/content/slides/${id}/`),
+      // `ids`: every slide id in the new order; resolves to the reordered list.
+      reorder: (ids) => post("/content/slides/reorder/", { ids }),
+    },
   },
 };
 

@@ -51,6 +51,11 @@ const router = createRouter({
           component: () => import("@/pages/admin/Subscriptions.vue"),
         },
         {
+          path: "content",
+          name: "AdminContent",
+          component: () => import("@/pages/admin/Content.vue"),
+        },
+        {
           path: "audit-log",
           name: "AdminAuditLog",
           component: () => import("@/pages/admin/AuditLog.vue"),

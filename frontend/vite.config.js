@@ -22,6 +22,9 @@ export default defineConfig({
       // Admin panel API. Don't proxy /admin: that is a Vue route (Django's own
       // admin lives at /django-admin/).
       "/admin-api": proxy,
+      // Public site content endpoint and the uploaded images it points to.
+      "/content": proxy,
+      "/media": proxy,
     },
   },
   build: {
