@@ -33,7 +33,13 @@
   </teleport>
 </template>
 
+<script>
+// Shared by every Modal instance: ids of the open ones, topmost last.
+const openStack = [];
+</script>
+
 <script setup>
+import { onBeforeUnmount, watch } from "vue";
 import { X } from "lucide-vue-next";
 import { useEventListener } from "@vueuse/core";
 
@@ -44,7 +50,25 @@ const props = defineProps({
 });
 const emit = defineEmits(["close"]);
 
+// Only the topmost open modal reacts to Escape (a confirm dialog can sit on
+// top of another modal).
 useEventListener(document, "keydown", (e) => {
-  if (props.open && e.key === "Escape") emit("close");
+  if (props.open && e.key === "Escape" && openStack[openStack.length - 1] === id) {
+    emit("close");
+  }
+});
+const id = Symbol("modal");
+watch(
+  () => props.open,
+  (open) => {
+    const i = openStack.indexOf(id);
+    if (open && i === -1) openStack.push(id);
+    else if (!open && i !== -1) openStack.splice(i, 1);
+  },
+  { immediate: true },
+);
+onBeforeUnmount(() => {
+  const i = openStack.indexOf(id);
+  if (i !== -1) openStack.splice(i, 1);
 });
 </script>

@@ -19,6 +19,9 @@ export default defineConfig({
     proxy: {
       "/accounts": proxy,
       "/payments": proxy,
+      // Admin panel API. Don't proxy /admin: that is a Vue route (Django's own
+      // admin lives at /django-admin/).
+      "/admin-api": proxy,
     },
   },
   build: {

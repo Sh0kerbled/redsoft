@@ -5,6 +5,7 @@ import "./main.css";
 import AOS from "aos";
 import "aos/dist/aos.css";
 import router from "./router";
+import { refreshProfileOnce } from "./profile";
 
 const i18n = createI18n({
   legacy: false,
@@ -19,6 +20,10 @@ const i18n = createI18n({
     },
   },
 });
+
+// Re-sync is_staff / is_superuser with the server (non-blocking; the router
+// guard awaits it before entering /admin).
+refreshProfileOnce();
 
 const app = createApp(App);
 

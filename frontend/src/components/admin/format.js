@@ -1,7 +1,11 @@
+// Dates are always shown in UTC: the date inputs send/read UTC dates
+// (fromDateInput/toDateInput), so the day an admin picks is the day shown,
+// whatever their browser's timezone.
 const dateFmt = new Intl.DateTimeFormat("en-GB", {
   day: "2-digit",
   month: "short",
   year: "numeric",
+  timeZone: "UTC",
 });
 const dateTimeFmt = new Intl.DateTimeFormat("en-GB", {
   day: "2-digit",
@@ -9,6 +13,8 @@ const dateTimeFmt = new Intl.DateTimeFormat("en-GB", {
   year: "numeric",
   hour: "2-digit",
   minute: "2-digit",
+  timeZone: "UTC",
+  timeZoneName: "short",
 });
 const moneyFmt = new Intl.NumberFormat("en-US", {
   style: "currency",
@@ -46,7 +52,10 @@ export const toDateInput = (v) => (v ? String(v).slice(0, 10) : "");
 /** <input type="date"> value -> ISO datetime at end of that day (UTC), or null. */
 export const fromDateInput = (v) => (v ? `${v}T23:59:59Z` : null);
 
-/** "user.updated" -> "User updated" */
+/** Today's date (UTC) as YYYY-MM-DD, for the `min` of expiry date inputs. */
+export const todayUtc = () => new Date().toISOString().slice(0, 10);
+
+/** "user.update" -> "User update" */
 export const humanizeAction = (action = "") =>
   action
     .replace(/[._]/g, " ")

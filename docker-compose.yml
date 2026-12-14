@@ -14,6 +14,15 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
       POSTGRES_HOST: postgres
       FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5173}
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1,0.0.0.0,backend}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173}
+      CSRF_TRUSTED_ORIGINS: ${CSRF_TRUSTED_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173}
+      # Spoofable header: enable only behind a proxy that overwrites X-Forwarded-For.
+      TRUST_X_FORWARDED_FOR: ${TRUST_X_FORWARDED_FOR:-false}
+      NUM_PROXIES: ${NUM_PROXIES:-1}
+      DJANGO_SECURE_SSL_REDIRECT: ${DJANGO_SECURE_SSL_REDIRECT:-true}
+      DJANGO_HSTS_SECONDS: ${DJANGO_HSTS_SECONDS:-31536000}
+      DB_CONN_MAX_AGE: ${DB_CONN_MAX_AGE:-60}
       # PayPal stays off until all four values below are set.
       PAYPAL_ENABLED: ${PAYPAL_ENABLED:-true}
       PAYPAL_MODE: ${PAYPAL_MODE:-sandbox}

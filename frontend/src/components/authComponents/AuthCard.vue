@@ -459,13 +459,20 @@
 
 <script setup>
 import { ref, computed } from "vue";
-import { useRouter } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 import NikolayCircles from "../../assets/NikolayCircles.vue";
 import NikolayCirclesBlue from "../../assets/NikolayCirclesBlue.vue";
 import api, { errorMessage } from "@/api/client";
 import { setSession } from "@/auth";
 
 const router = useRouter();
+const route = useRoute();
+
+// Where to go after login: only same-site paths ("/x", not "//host" or "/\host").
+const redirectTarget = () => {
+  const next = route.query.next;
+  return typeof next === "string" && /^\/(?![/\\])/.test(next) ? next : "/";
+};
 
 const isSignUpActive = ref(false);
 const togglePanel = () => {
@@ -511,7 +518,8 @@ const submitLogin = async () => {
     setSession(data);
     loginSuccess.value = "Welcome back! Redirecting...";
     loginData.value = { email: "", password: "" };
-    setTimeout(() => router.push("/"), 800);
+    const target = redirectTarget();
+    setTimeout(() => router.push(target), 800);
   } catch (err) {
     loginError.value = errorMessage(err, "Invalid email or password");
   } finally {

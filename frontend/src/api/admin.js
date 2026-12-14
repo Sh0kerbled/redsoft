@@ -16,12 +16,34 @@ const patch = (url, body) =>
   api.patch(`${BASE}${url}`, body).then((r) => r.data);
 const del = (url) => api.delete(`${BASE}${url}`).then((r) => r.data);
 
+/**
+ * With `responseType: "blob"` axios hands error bodies back as a Blob too, so
+ * errorMessage() would find no `detail`. Decode them back into JSON.
+ */
+async function unwrapBlobError(err) {
+  const data = err?.response?.data;
+  if (data instanceof Blob) {
+    try {
+      err.response.data = JSON.parse(await data.text());
+    } catch {
+      err.response.data = null;
+    }
+  }
+  return err;
+}
+
 /** Download a CSV through the API client (it needs the auth header). */
 async function download(url, params, fallbackName) {
-  const response = await api.get(`${BASE}${url}`, {
-    params: clean(params),
-    responseType: "blob",
-  });
+  let response;
+  try {
+    response = await api.get(`${BASE}${url}`, {
+      params: clean(params),
+      responseType: "blob",
+      timeout: 60000,
+    });
+  } catch (err) {
+    throw await unwrapBlobError(err);
+  }
   const disposition = response.headers["content-disposition"] || "";
   const match = disposition.match(/filename\*?=(?:UTF-8'')?"?([^";]+)"?/i);
   const name = match ? decodeURIComponent(match[1]) : fallbackName;
@@ -35,6 +57,7 @@ async function download(url, params, fallbackName) {
   setTimeout(() => URL.revokeObjectURL(href), 1000);
 }
 
+const BULK_ACTIONS = ["activate", "deactivate", "delete"];
 const today = () => new Date().toISOString().slice(0, 10);
 
 export const adminApi = {
@@ -49,13 +72,20 @@ export const adminApi = {
     remove: (id) => del(`/users/${id}/`),
     setPassword: (id, password) =>
       post(`/users/${id}/set-password/`, { password }),
-    grantSubscription: (id, plan, expiresAt) =>
+    // `force` replaces a live PayPal subscription (and cancels it in PayPal).
+    grantSubscription: (id, plan, expiresAt, force = false) =>
       post(`/users/${id}/grant-subscription/`, {
         plan,
         expires_at: expiresAt || null,
+        ...(force ? { force: true } : {}),
       }),
     revokeSubscription: (id) => post(`/users/${id}/revoke-subscription/`),
-    bulk: (ids, action) => post("/users/bulk/", { ids, action }),
+    bulk: (ids, action) => {
+      if (!BULK_ACTIONS.includes(action)) {
+        return Promise.reject(new Error(`Unknown bulk action: ${action}`));
+      }
+      return post("/users/bulk/", { ids, action });
+    },
     exportCsv: (params) =>
       download("/users/export/", params, `users-${today()}.csv`),
   },

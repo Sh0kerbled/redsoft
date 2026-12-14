@@ -245,3 +245,5 @@ staticfiles/
 
 .claude
 CLAUDE.md
+# Local dev admin credentials
+backend/.dev-admin-password

@@ -46,6 +46,17 @@ PAYPAL_ENABLED = env_bool("PAYPAL_ENABLED", True) and all(
     [PAYPAL_CLIENT_ID, PAYPAL_CLIENT_SECRET, PAYPAL_PRO_PLAN_ID, PAYPAL_ULTIMATE_PLAN_ID]
 )
 
+# Monthly price per plan, used only for the admin dashboard's MRR figure.
+PLAN_PRICES = {"pro": 9.99, "ultimate": 19.99}
+
+# Take the client IP (audit log) from X-Forwarded-For. The header is spoofable,
+# so enable this only behind a proxy that overwrites it.
+TRUST_X_FORWARDED_FOR = env_bool("TRUST_X_FORWARDED_FOR", False)
+# Number of trusted proxies in front of the app. DRF's throttles use it to pick
+# the client IP out of X-Forwarded-For; 0 means "ignore the header, use
+# REMOTE_ADDR", so a spoofed header can't dodge a rate limit.
+NUM_PROXIES = int(os.environ.get("NUM_PROXIES", "1")) if TRUST_X_FORWARDED_FOR else 0
+
 INSTALLED_APPS = [
     "django.contrib.admin",
     "django.contrib.auth",
@@ -58,6 +69,7 @@ INSTALLED_APPS = [
     "corsheaders",
     "accounts",
     "api",
+    "adminpanel",
 ]
 
 MIDDLEWARE = [
@@ -106,7 +118,13 @@ REST_FRAMEWORK = {
     # JSON only: no browsable-API HTML rendering outside debug.
     "DEFAULT_RENDERER_CLASSES": ("rest_framework.renderers.JSONRenderer",)
     + (("rest_framework.renderers.BrowsableAPIRenderer",) if DEBUG else ()),
-    "DEFAULT_THROTTLE_RATES": {"auth": "20/min"},
+    "NUM_PROXIES": NUM_PROXIES,
+    "DEFAULT_THROTTLE_RATES": {
+        "auth": "20/min",  # per IP: login + register
+        "auth_email": "10/min",  # per (lower-cased) email: login
+        "admin": "300/min",
+        "admin_export": "10/min",
+    },
 }
 
 SIMPLE_JWT = {

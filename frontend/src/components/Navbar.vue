@@ -20,10 +20,13 @@
       </nav>
 
       <div class="flex items-center gap-8">
-        <div class="relative inline-block" @mouseleave="isLangOpen = false">
-          <div
+        <div ref="langRoot" class="relative inline-block">
+          <button
+            type="button"
             class="flex items-center gap-[3px] cursor-pointer group"
-            @click="isLangOpen = !isLangOpen"
+            aria-haspopup="menu"
+            :aria-expanded="isLangOpen"
+            @click="toggleLang"
           >
             <div class="w-6 h-6 flex items-center justify-center">
               <svg
@@ -49,7 +52,7 @@
             >
               {{ selectedLang.label }}
             </span>
-          </div>
+          </button>
 
           <transition
             enter-active-class="transition duration-100 ease-out"
@@ -92,9 +95,12 @@
           </span>
         </RouterLink>
 
-        <div v-else class="relative" @mouseleave="isProfileOpen = false">
+        <div v-else ref="profileRoot" class="relative">
           <button
-            @click="isProfileOpen = !isProfileOpen"
+            type="button"
+            aria-haspopup="menu"
+            :aria-expanded="isProfileOpen"
+            @click="toggleProfile"
             class="flex items-center justify-center gap-[4px] w-[158px] h-[48px] bg-[#8B0000] hover:bg-[#a80000] rounded-[12px] transition-colors px-[12px]"
           >
             <svg
@@ -147,7 +153,18 @@
                   </div>
                 </div>
 
+                <RouterLink
+                  v-if="isStaff"
+                  to="/admin"
+                  @click="isProfileOpen = false"
+                  class="w-full flex items-center justify-center gap-2 h-[44px] border border-[#8B0000] text-[#8B0000] hover:bg-[#8B0000] hover:text-white rounded-[12px] transition-colors"
+                >
+                  <ShieldCheck class="w-[18px] h-[18px]" />
+                  <span class="font-semibold text-[16px]">Admin panel</span>
+                </RouterLink>
+
                 <button
+                  type="button"
                   @click="logout"
                   class="w-full flex items-center justify-center gap-2 h-[44px] bg-black hover:bg-[#1a1a1a] rounded-[12px] transition-colors mt-1"
                 >
@@ -177,19 +194,46 @@
 </template>
 
 <script setup>
-import { ref, computed } from "vue";
-import { RouterLink, useRouter } from "vue-router";
+import { ref, computed, watch } from "vue";
+import { RouterLink, useRouter, useRoute } from "vue-router";
+import { onClickOutside, onKeyStroke } from "@vueuse/core";
 import { useI18n } from "vue-i18n";
 import logo from "../assets/logo.vue";
-import { auth, isLoggedIn, clearAuth } from "@/auth";
+import { ShieldCheck } from "lucide-vue-next";
+import { auth, isLoggedIn, isStaff, clearAuth } from "@/auth";
 import api from "@/api/client";
 
 const { locale } = useI18n();
 const router = useRouter();
+const route = useRoute();
 
 const username = computed(() => auth.username || "Profile");
 
 const isProfileOpen = ref(false);
+const isLangOpen = ref(false);
+const profileRoot = ref(null);
+const langRoot = ref(null);
+
+// Dropdowns open on click and close on outside click, Escape or navigation.
+// There is no hover logic, so the gap between a trigger and its panel is
+// irrelevant to whether the menu stays open.
+const toggleProfile = () => {
+  isProfileOpen.value = !isProfileOpen.value;
+  if (isProfileOpen.value) isLangOpen.value = false;
+};
+const toggleLang = () => {
+  isLangOpen.value = !isLangOpen.value;
+  if (isLangOpen.value) isProfileOpen.value = false;
+};
+const closeMenus = () => {
+  isProfileOpen.value = false;
+  isLangOpen.value = false;
+};
+
+onClickOutside(profileRoot, () => (isProfileOpen.value = false));
+onClickOutside(langRoot, () => (isLangOpen.value = false));
+onKeyStroke("Escape", closeMenus);
+watch(() => route.fullPath, closeMenus);
 
 const logout = () => {
   // Revoke the refresh token server-side; don't block the UI on it.
@@ -212,8 +256,6 @@ function scrollTo(id) {
   const el = document.getElementById(id);
   if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
 }
-
-const isLangOpen = ref(false);
 
 const languages = [
   { code: "kk", label: "Kaz" },

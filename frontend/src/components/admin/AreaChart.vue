@@ -77,14 +77,16 @@ const gradientId = `grad-${Math.random().toString(36).slice(2, 9)}`;
 const wrap = ref(null);
 const hover = ref(null);
 
-const max = computed(() => {
+// Four equal whole-number gridline steps, with the step rounded up to 1/2/5 x 10^n.
+const tickStep = computed(() => {
   const m = Math.max(0, ...props.points.map((p) => p.count));
-  // Round the top of the scale up to a "nice" number.
-  if (m <= 4) return 4;
-  const step = 10 ** Math.floor(Math.log10(m));
-  return Math.ceil(m / step) * step;
+  const raw = Math.max(1, m / 4);
+  const mag = 10 ** Math.floor(Math.log10(raw));
+  const n = raw / mag;
+  return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * mag;
 });
-const yTicks = computed(() => [0, 1, 2, 3, 4].map((i) => Math.round((max.value / 4) * i)));
+const max = computed(() => tickStep.value * 4);
+const yTicks = computed(() => [0, 1, 2, 3, 4].map((i) => tickStep.value * i));
 
 const x = (i) => {
   const n = props.points.length;

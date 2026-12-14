@@ -1,4 +1,7 @@
-/* Shared admin styles (plain CSS so it works without @apply). */
+/* Shared admin styles (plain CSS so it works without @apply).
+   Kept in the `components` layer so Tailwind utilities (hidden, w-10, !px-0 ...)
+   still override them; unlayered CSS would always win over utilities. */
+@layer components {
 .adm-card {
   background: #121212;
   border: 1px solid #2c2c2c;
@@ -137,4 +140,5 @@ select.adm-input {
   to {
     background-position: -200% 0;
   }
+}
 }

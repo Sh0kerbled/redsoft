@@ -1,6 +1,6 @@
 <template>
   <div
-    class="fixed bottom-6 right-6 z-[100] flex flex-col gap-3 w-[360px] pointer-events-none"
+    class="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-[100] flex flex-col gap-3 w-[360px] max-w-[calc(100vw-2rem)] pointer-events-none"
     aria-live="polite"
   >
     <transition-group
