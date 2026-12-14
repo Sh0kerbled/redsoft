@@ -2,9 +2,9 @@
 import { ref, onMounted } from "vue";
 import { ChevronLeft, ChevronRight } from "lucide-vue-next";
 import AOS from "aos";
-import MainPage from "../assets/Main page 1.svg";
-import Game from "../assets/Game 3.svg";
-import Accounts from "../assets/Accounts 1.svg";
+import MainPage from "../assets/images/feature-main.webp";
+import Game from "../assets/images/feature-game.webp";
+import Accounts from "../assets/images/feature-accounts.webp";
 
 const slides = [
   {
@@ -85,6 +85,10 @@ onMounted(() => {
           <img
             :src="slide.image"
             :alt="slide.title"
+            width="736"
+            height="421"
+            loading="lazy"
+            decoding="async"
             class="w-full h-full object-cover"
           />
           <div

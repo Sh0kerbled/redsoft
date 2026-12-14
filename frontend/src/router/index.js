@@ -1,30 +1,29 @@
 import { createRouter, createWebHistory } from "vue-router";
 import Home from "@/pages/Home.vue";
-import Auth from "@/pages/Auth.vue";
-import NotFound from "@/components/NotFound.vue";
-import PaymentSuccess from "@/pages/PaymentSuccess.vue";
-import PaymentCancel from "@/pages/PaymentCancel.vue";
 import AOS from "aos";
 
+// Home is the landing page and stays in the main bundle; every other page is
+// split into its own chunk and loaded on navigation.
 const router = createRouter({
   history: createWebHistory(),
   routes: [
     { path: "/", name: "Home", component: Home },
-    { path: "/Auth", name: "Auth", component: Auth },
+    // Matching is case-insensitive, so /auth and /Auth both work.
+    { path: "/auth", name: "Auth", component: () => import("@/pages/Auth.vue") },
     {
       path: "/payment/success",
       name: "PaymentSuccess",
-      component: PaymentSuccess,
+      component: () => import("@/pages/PaymentSuccess.vue"),
     },
     {
       path: "/payment/cancel",
       name: "PaymentCancel",
-      component: PaymentCancel,
+      component: () => import("@/pages/PaymentCancel.vue"),
     },
     {
       path: "/:pathMatch(.*)*",
       name: "not-found",
-      component: NotFound,
+      component: () => import("@/components/NotFound.vue"),
     },
   ],
   scrollBehavior(to) {

@@ -27,24 +27,20 @@
 <script setup>
 import { onMounted } from "vue";
 import { useRouter, useRoute } from "vue-router";
-import axios from "axios";
+import api from "@/api/client";
 
 const router = useRouter();
 const route = useRoute();
 
 onMounted(async () => {
   const subscriptionId = route.query.subscription_id;
-  const plan = route.query.plan;
-
-  if (!subscriptionId || !plan) return;
+  if (!subscriptionId) return;
 
   try {
-    const token = localStorage.getItem("access");
-    await axios.post(
-      "/payments/activate-subscription/",
-      { subscription_id: subscriptionId, plan },
-      { headers: { Authorization: `Bearer ${token}` } },
-    );
+    // The backend derives the plan from PayPal, not from the URL.
+    await api.post("/payments/activate-subscription/", {
+      subscription_id: subscriptionId,
+    });
   } catch (err) {
     console.error("Activation error:", err);
   }

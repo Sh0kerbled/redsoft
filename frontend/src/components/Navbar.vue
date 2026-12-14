@@ -177,40 +177,27 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted } from "vue";
+import { ref, computed } from "vue";
 import { RouterLink, useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 import logo from "../assets/logo.vue";
+import { auth, isLoggedIn, clearAuth } from "@/auth";
+import api from "@/api/client";
 
 const { locale } = useI18n();
 const router = useRouter();
 
-const isLoggedIn = ref(
-  !!(
-    localStorage.getItem("auth_token") || localStorage.getItem("access_token")
-  ),
-);
-const username = ref(localStorage.getItem("username") || "Profile");
-
-const syncAuth = () => {
-  isLoggedIn.value = !!(
-    localStorage.getItem("auth_token") || localStorage.getItem("access_token")
-  );
-  username.value = localStorage.getItem("username") || "Profile";
-};
-
-onMounted(() => window.addEventListener("auth-changed", syncAuth));
-onUnmounted(() => window.removeEventListener("auth-changed", syncAuth));
+const username = computed(() => auth.username || "Profile");
 
 const isProfileOpen = ref(false);
 
 const logout = () => {
-  localStorage.removeItem("auth_token");
-  localStorage.removeItem("access_token");
-  localStorage.removeItem("refresh_token");
-  localStorage.removeItem("username");
+  // Revoke the refresh token server-side; don't block the UI on it.
+  if (auth.refresh) {
+    api.post("/accounts/logout/", { refresh: auth.refresh }).catch(() => {});
+  }
+  clearAuth();
   isProfileOpen.value = false;
-  window.dispatchEvent(new CustomEvent("auth-changed"));
   router.push("/auth");
 };
 

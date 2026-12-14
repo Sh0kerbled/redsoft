@@ -462,6 +462,8 @@ import { ref, computed } from "vue";
 import { useRouter } from "vue-router";
 import NikolayCircles from "../../assets/NikolayCircles.vue";
 import NikolayCirclesBlue from "../../assets/NikolayCirclesBlue.vue";
+import api, { errorMessage } from "@/api/client";
+import { setSession } from "@/auth";
 
 const router = useRouter();
 
@@ -505,31 +507,13 @@ const submitLogin = async () => {
 
   isLoginLoading.value = true;
   try {
-    const response = await fetch("http://127.0.0.1:8000/accounts/login/", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(loginData.value),
-    });
-    const data = await response.json();
-
-    if (response.ok) {
-      const savedUsername = data.user?.username || loginData.value.email;
-      localStorage.setItem("username", savedUsername);
-
-      localStorage.setItem("access", data.access);
-      localStorage.setItem("refresh", data.refresh);
-
-      window.dispatchEvent(new Event("storage"));
-
-      loginSuccess.value = "Welcome back! Redirecting...";
-      loginData.value = { email: "", password: "" };
-      setTimeout(() => router.push("/"), 800);
-    } else {
-      loginError.value =
-        data.error || data.detail || "Invalid email or password";
-    }
-  } catch {
-    loginError.value = "Network error. Please check your connection.";
+    const { data } = await api.post("/accounts/login/", loginData.value);
+    setSession(data);
+    loginSuccess.value = "Welcome back! Redirecting...";
+    loginData.value = { email: "", password: "" };
+    setTimeout(() => router.push("/"), 800);
+  } catch (err) {
+    loginError.value = errorMessage(err, "Invalid email or password");
   } finally {
     isLoginLoading.value = false;
   }
@@ -597,31 +581,15 @@ const submitForm = async () => {
 
   isRegisterLoading.value = true;
   try {
-    const response = await fetch("http://127.0.0.1:8000/accounts/register/", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(formData.value),
-    });
-    const data = await response.json();
-
-    if (response.ok) {
-      registerSuccess.value = "Account created! Please sign in.";
-      formData.value = { username: "", email: "", password: "" };
-      setTimeout(() => {
-        isSignUpActive.value = false;
-        registerSuccess.value = "";
-      }, 1500);
-    } else {
-      if (data.errors) {
-        const firstKey = Object.keys(data.errors)[0];
-        const firstMsg = data.errors[firstKey];
-        registerError.value = Array.isArray(firstMsg) ? firstMsg[0] : firstMsg;
-      } else {
-        registerError.value = data.detail || "Registration failed. Try again.";
-      }
-    }
-  } catch {
-    registerError.value = "Network error. Please check your connection.";
+    await api.post("/accounts/register/", formData.value);
+    registerSuccess.value = "Account created! Please sign in.";
+    formData.value = { username: "", email: "", password: "" };
+    setTimeout(() => {
+      isSignUpActive.value = false;
+      registerSuccess.value = "";
+    }, 1500);
+  } catch (err) {
+    registerError.value = errorMessage(err, "Registration failed. Try again.");
   } finally {
     isRegisterLoading.value = false;
   }

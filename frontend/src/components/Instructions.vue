@@ -24,6 +24,7 @@
         ref="videoRef"
         class="absolute inset-0 w-full h-full object-cover"
         :src="videoSrc"
+        preload="metadata"
         @loadedmetadata="onLoadedMetadata"
         @timeupdate="onTimeUpdate"
       />
@@ -174,7 +175,7 @@ const onTimeUpdate = () => {
 };
 
 const onProgressClick = (e) => {
-  const rect = e.target.getBoundingClientRect();
+  const rect = e.currentTarget.getBoundingClientRect();
   const percent = (e.clientX - rect.left) / rect.width;
   if (videoRef.value) {
     videoRef.value.currentTime = percent * duration.value;
@@ -200,18 +201,6 @@ const toggleMute = () => {
 </script>
 
 <style>
-@font-face {
-  font-family: "Montserrat";
-  src: url("path/to/Montserrat-Regular.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-}
-@font-face {
-  font-family: "Montserrat";
-  src: url("path/to/Montserrat-Bold.woff2") format("woff2");
-  font-weight: 700;
-  font-style: normal;
-}
 .font-montserrat {
   font-family: "Montserrat", sans-serif;
 }

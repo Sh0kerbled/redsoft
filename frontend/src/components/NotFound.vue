@@ -1,81 +1,10 @@
 <script setup>
 import { useRouter } from "vue-router";
-
 import logo from "../assets/logo.vue";
-import { RouterLink } from "vue-router";
-import { ref } from "vue";
-import { useI18n } from "vue-i18n";
 import Navbar from "./Navbar.vue";
-const { locale } = useI18n();
 
-const menuLinks = [
-  { text: "About us", id: "about" },
-  { text: "Features", id: "features" },
-  { text: "FAQ", id: "faq" },
-  { text: "Pricing", id: "pricing" },
-];
-
-function scrollTo(id) {
-  const el = document.getElementById(id);
-  if (el) {
-    el.scrollIntoView({ behavior: "smooth", block: "start" });
-  }
-}
-
-const isOpen = ref(false);
-
-const languages = [
-  { code: "kk", label: "Kaz" },
-  { code: "ru", label: "Rus" },
-  { code: "en", label: "Eng" },
-  { code: "zh", label: "Chi" },
-];
-
-const selectedLang = ref(languages[2]);
-
-const selectLanguage = (lang) => {
-  selectedLang.value = lang;
-  isOpen.value = false;
-
-  locale.value = lang.code;
-  localStorage.setItem("lang", lang.code);
-};
 const router = useRouter();
 const goHome = () => router.push("/");
-
-import { onMounted, onUnmounted } from "vue";
-
-const ellipseRef = ref(null);
-let animFrame = null;
-let startTime = null;
-
-const ORBIT_RADIUS_X = 250; // радиус орбиты по X
-const ORBIT_RADIUS_Y = 180; // радиус орбиты по Y
-const DURATION = 10000; // 10 секунд на круг
-
-function animateOrbit(timestamp) {
-  if (!startTime) startTime = timestamp;
-  const elapsed = timestamp - startTime;
-  const progress = (elapsed % DURATION) / DURATION;
-  const angle = progress * Math.PI * 2;
-
-  const x = Math.cos(angle) * ORBIT_RADIUS_X;
-  const y = Math.sin(angle) * ORBIT_RADIUS_Y;
-
-  if (ellipseRef.value) {
-    ellipseRef.value.style.transform = `translate(${x}px, ${y}px)`;
-  }
-
-  animFrame = requestAnimationFrame(animateOrbit);
-}
-
-onMounted(() => {
-  animFrame = requestAnimationFrame(animateOrbit);
-});
-
-onUnmounted(() => {
-  if (animFrame) cancelAnimationFrame(animFrame);
-});
 </script>
 
 <template>
@@ -86,19 +15,23 @@ onUnmounted(() => {
     <!-- Страница 404 (Ошибка 404) -->
     <div class="relative w-full max-w-[1200px] h-[761px] mx-auto">
       <!-- Ellipse 161: фоновое свечение -->
+      <!-- Elliptical orbit done in CSS: x and y oscillate a quarter period apart. -->
       <div
-        ref="ellipseRef"
-        class="absolute rounded-full pointer-events-none z-0"
-        style="
-          width: 1014px;
-          height: 1014px;
-          left: 94px;
-          top: -463px;
-          background: linear-gradient(180deg, #990000 19.38%, #1000c4 138.02%);
-          filter: blur(100px);
-          will-change: transform;
-        "
-      ></div>
+        class="orbit-x absolute pointer-events-none z-0"
+        style="width: 1014px; height: 1014px; left: 94px; top: -463px"
+      >
+        <div
+          class="orbit-y w-full h-full rounded-full"
+          style="
+            background: linear-gradient(
+              180deg,
+              #990000 19.38%,
+              #1000c4 138.02%
+            );
+            filter: blur(100px);
+          "
+        ></div>
+      </div>
 
       <!-- 404 -->
       <h1
@@ -243,28 +176,36 @@ onUnmounted(() => {
   </div>
 </template>
 
-<!-- Оставляем scoped для обычных стилей -->
 <style scoped>
-/* остальные ваши стили если есть */
-</style>
-
-<!-- Отдельный глобальный блок ТОЛЬКО для keyframes -->
-<style>
-@keyframes orbitLight {
-  0% {
-    transform: translate(0px, 0px);
+/* 10 s per lap, 250 px x 180 px radius, same as the old JS loop. */
+.orbit-x {
+  animation: orbit-x 5s ease-in-out infinite alternate;
+  will-change: transform;
+}
+.orbit-y {
+  animation: orbit-y 5s ease-in-out -2.5s infinite alternate;
+  will-change: transform;
+}
+@keyframes orbit-x {
+  from {
+    transform: translateX(250px);
   }
-  25% {
-    transform: translate(200px, 250px);
+  to {
+    transform: translateX(-250px);
   }
-  50% {
-    transform: translate(0px, 300px);
+}
+@keyframes orbit-y {
+  from {
+    transform: translateY(-180px);
   }
-  75% {
-    transform: translate(-200px, 150px);
+  to {
+    transform: translateY(180px);
   }
-  100% {
-    transform: translate(0px, 0px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .orbit-x,
+  .orbit-y {
+    animation: none;
   }
 }
 </style>

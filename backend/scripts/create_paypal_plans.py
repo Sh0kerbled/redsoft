@@ -1,10 +1,23 @@
-import requests
-import base64
-import json
+"""One-off helper: create the RedSoft product and the Pro / Ultimate plans in PayPal.
 
-CLIENT_ID = "AWZrV9uQ24x_djk35_BCVQAPGLPdhzImCBCCpvA-swwlLMqXa-JKfdR2-yWjRJrSVqvbLHo_FHwNOkjN"
-CLIENT_SECRET = "EOkl2J3RB70ejKnwfSJH_D-4R9AM51cM-nv3NG_5TgDjMq_ZGHJud2Q0-Qm6uF86JyBXohq5Ea3tufQb"
-BASE_URL = "https://api-m.sandbox.paypal.com"
+Usage (prints the plan ids to put in PAYPAL_PRO_PLAN_ID / PAYPAL_ULTIMATE_PLAN_ID):
+    PAYPAL_CLIENT_ID=... PAYPAL_CLIENT_SECRET=... [PAYPAL_MODE=live] python scripts/create_paypal_plans.py
+"""
+import base64
+import os
+import sys
+
+import requests
+
+CLIENT_ID = os.environ.get("PAYPAL_CLIENT_ID")
+CLIENT_SECRET = os.environ.get("PAYPAL_CLIENT_SECRET")
+if not CLIENT_ID or not CLIENT_SECRET:
+    sys.exit("Set PAYPAL_CLIENT_ID and PAYPAL_CLIENT_SECRET first.")
+BASE_URL = (
+    "https://api-m.paypal.com"
+    if os.environ.get("PAYPAL_MODE") == "live"
+    else "https://api-m.sandbox.paypal.com"
+)
 
 def get_token():
     credentials = base64.b64encode(f"{CLIENT_ID}:{CLIENT_SECRET}".encode()).decode()
@@ -60,7 +73,8 @@ def create_plan(token, product_id, name, price):
     print(f"{name} Plan ID: {plan['id']}")
     return plan["id"]
 
-token = get_token()
-product_id = create_product(token)
-create_plan(token, product_id, "Pro", "9.99")
-create_plan(token, product_id, "Ultimate", "19.99")
+if __name__ == "__main__":
+    token = get_token()
+    product_id = create_product(token)
+    create_plan(token, product_id, "Pro", "9.99")
+    create_plan(token, product_id, "Ultimate", "19.99")

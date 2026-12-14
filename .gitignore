@@ -235,3 +235,13 @@ pgdata/
 *.sql
 *.dump
 *.backup
+# Node / OS
+node_modules/
+dist/
+.DS_Store
+
+# Django
+staticfiles/
+
+.claude
+CLAUDE.md

@@ -31,6 +31,12 @@
             Choose the perfect plan to automate your Steam routine and start
             boosting your accounts today.
           </p>
+          <p
+            v-if="!paymentsEnabled"
+            class="font-normal text-[16px] leading-[20px] text-center text-[#9D9D9D] m-0"
+          >
+            Online payments are temporarily unavailable.
+          </p>
         </div>
 
         <div
@@ -132,13 +138,13 @@
           </div>
           <button
             @click="subscribe('pro')"
-            :disabled="loadingPlan === 'pro'"
+            :disabled="!canBuy('pro')"
             class="absolute flex flex-row justify-center items-center px-[52px] py-[12px] w-[186px] h-[48px] left-[calc(50%-93px)] bottom-[32px] bg-[#8B0000] shadow-[0px_0px_7px_1px_#3E1112] rounded-[12px] z-10 hover:bg-[#a00000] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <span
               class="font-normal text-[20px] leading-[24px] text-center text-white"
             >
-              {{ loadingPlan === "pro" ? "Loading..." : "Activate" }}
+              {{ buttonLabel("pro") }}
             </span>
           </button>
         </div>
@@ -190,13 +196,13 @@
           </div>
           <button
             @click="subscribe('ultimate')"
-            :disabled="loadingPlan === 'ultimate'"
+            :disabled="!canBuy('ultimate')"
             class="relative flex flex-row justify-center items-center px-[52px] py-[12px] w-[186px] h-[48px] bg-[#8B0000] shadow-[0px_0px_7px_1px_#3E1112] rounded-[12px] z-10 hover:bg-[#a00000] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <span
               class="font-normal text-[20px] leading-[24px] text-center text-white"
             >
-              {{ loadingPlan === "ultimate" ? "Loading..." : "Activate" }}
+              {{ buttonLabel("ultimate") }}
             </span>
           </button>
         </div>
@@ -206,13 +212,43 @@
 </template>
 
 <script setup>
-import { ref } from "vue";
+import { ref, onMounted } from "vue";
 import { useRouter } from "vue-router";
-import axios from "axios";
+import api, { errorMessage } from "@/api/client";
+import { isLoggedIn } from "@/auth";
 import Pattern2 from "../assets/Pattern2.vue";
 
 const router = useRouter();
 const loadingPlan = ref(null);
+// Assume enabled until the backend says otherwise, so buttons don't flicker.
+const paymentsEnabled = ref(true);
+const currentPlan = ref("basic");
+
+onMounted(async () => {
+  try {
+    const { data } = await api.get("/payments/config/");
+    paymentsEnabled.value = data.enabled;
+  } catch {
+    paymentsEnabled.value = false;
+  }
+  if (isLoggedIn.value) {
+    try {
+      const { data } = await api.get("/payments/my-subscription/");
+      currentPlan.value = data.plan;
+    } catch {
+      /* not critical: keep showing "basic" */
+    }
+  }
+});
+
+const canBuy = (plan) =>
+  paymentsEnabled.value && !loadingPlan.value && currentPlan.value !== plan;
+
+const buttonLabel = (plan) => {
+  if (currentPlan.value === plan) return "Current Plan";
+  if (!paymentsEnabled.value) return "Unavailable";
+  return loadingPlan.value === plan ? "Loading..." : "Activate";
+};
 
 const basicFeatures = ["2 Steam account", "Single session", "Basic monitoring"];
 
@@ -236,23 +272,22 @@ const ultimateFeatures = [
 ];
 
 const subscribe = async (plan) => {
-  const token = localStorage.getItem("access");
-  if (!token) {
-    router.push("/Auth");
+  if (!isLoggedIn.value) {
+    router.push("/auth");
     return;
   }
 
   loadingPlan.value = plan;
   try {
-    const { data } = await axios.post(
-      "/payments/create-subscription/",
-      { plan },
-      { headers: { Authorization: `Bearer ${token}` } },
-    );
-    window.location.href = data.approval_url;
+    const { data } = await api.post("/payments/create-subscription/", { plan });
+    // Only ever leave the site for PayPal.
+    const url = new URL(data.approval_url);
+    if (url.protocol !== "https:" || !/(^|\.)paypal\.com$/.test(url.hostname)) {
+      throw new Error("Unexpected payment URL");
+    }
+    window.location.href = url.href;
   } catch (err) {
-    console.error(err);
-    alert("Something went wrong. Please try again.");
+    alert(errorMessage(err, "Something went wrong. Please try again."));
   } finally {
     loadingPlan.value = null;
   }

@@ -1,7 +1,7 @@
-Django==4.2.7
-djangorestframework==3.15.1
-psycopg
-psycopg2
-pillow
-django-cors-headers
-requests==2.31.0
+# Ranges pick up the latest security patch release on each image build.
+Django>=5.2.9,<5.3
+djangorestframework>=3.16,<3.17
+djangorestframework-simplejwt>=5.5.1,<5.6
+django-cors-headers>=4.7,<5
+psycopg[binary]>=3.2,<3.3
+requests>=2.32.5,<3

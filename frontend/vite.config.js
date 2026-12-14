@@ -2,6 +2,11 @@ import { defineConfig } from "vite";
 import vue from "@vitejs/plugin-vue";
 import { fileURLToPath, URL } from "node:url";
 
+// Inside docker compose the backend is reachable as http://backend:8000
+// (set via API_PROXY_TARGET); outside Docker it is on localhost.
+const apiTarget = process.env.API_PROXY_TARGET || "http://localhost:8000";
+const proxy = { target: apiTarget, changeOrigin: true };
+
 export default defineConfig({
   plugins: [vue()],
   resolve: {
@@ -12,13 +17,17 @@ export default defineConfig({
   server: {
     host: "0.0.0.0",
     proxy: {
-      "/accounts": {
-        target: "http://backend:8000",
-        changeOrigin: true,
-      },
-      "/payments": {
-        target: "http://backend:8000",
-        changeOrigin: true,
+      "/accounts": proxy,
+      "/payments": proxy,
+    },
+  },
+  build: {
+    rollupOptions: {
+      output: {
+        // Keep framework code in a long-cacheable chunk separate from app code.
+        manualChunks: {
+          vendor: ["vue", "vue-router", "vue-i18n", "axios"],
+        },
       },
     },
   },

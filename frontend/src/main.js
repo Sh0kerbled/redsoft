@@ -5,9 +5,6 @@ import "./main.css";
 import AOS from "aos";
 import "aos/dist/aos.css";
 import router from "./router";
-import axios from "axios";
-
-axios.defaults.baseURL = "http://127.0.0.1:5173";
 
 const i18n = createI18n({
   legacy: false,
@@ -27,7 +24,6 @@ const app = createApp(App);
 
 app.use(i18n);
 app.use(router);
-app.provide("axios", axios);
 app.mount("#app");
 
 router.isReady().then(() => {
